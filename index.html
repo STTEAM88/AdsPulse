@@ -366,6 +366,10 @@
       dailyTaskLimit: 50,
       minRefs: 0,
       minWithdraw: null,
+      adminAdShare: 0.5,
+      adminALink: "",
+      adminBLink: "",
+      adminSplitMode: "50_50",
       noticeTitle: "📢 AdsPulse নোটিশ",
       noticeText: "✨ স্বাগতম AdsPulse-এ!\n• সঠিক নম্বর ও তথ্য দিয়ে উইথড্র করুন।\n• আজকের কোটা শেষ হলে পরের দিন আনলক হবে।",
       poolA: [],
@@ -468,16 +472,35 @@
     }
 
     function nextUrl() {
+      const mode = cfg.adminSplitMode || "50_50";
+      const aLink = (cfg.adminALink || "").trim();
+      const bLink = (cfg.adminBLink || "").trim();
+      let owner = "A";
+      let url = "";
+
+      if (aLink || bLink) {
+        if (mode === "B_only") { owner = "B"; url = bLink || aLink; }
+        else if (mode === "50_50") {
+          if (st.turn % 2 === 1 && bLink) { owner = "B"; url = bLink; }
+          else { owner = "A"; url = aLink || bLink; }
+        } else { owner = "A"; url = aLink || bLink; }
+        st.turn++;
+        return { owner, url };
+      }
+
       const a = st.turn % 2 === 0 ? cfg.poolA : cfg.poolB;
       const b = st.turn % 2 === 0 ? cfg.poolB : cfg.poolA;
+      owner = st.turn % 2 === 0 ? "A" : "B";
       st.turn++;
       const pool = a.length ? a : b;
-      return pool.length ? pool[st.turn % pool.length] : "";
+      url = pool.length ? pool[st.turn % pool.length] : "";
+      return { owner, url };
     }
 
     function openAdBox(id, title, sec, reward) {
       if (st.todayDone >= cfg.dailyTaskLimit || st.doneIds.includes(id)) return;
-      activeAd = { id, title, sec: Number(sec || 20), reward: Number(reward || 1), url: nextUrl() };
+      const rot = nextUrl();
+      activeAd = { id, title, sec: Number(sec || 20), reward: Number(reward || 1), owner: rot.owner, url: rot.url };
       cdLeft = activeAd.sec;
       document.getElementById("adMTitle").textContent = activeAd.title;
       document.getElementById("cdStatus").textContent = `রিওয়ার্ড: +${activeAd.reward.toFixed(2)} ৳`;
@@ -516,9 +539,22 @@
       st.balance = +(st.balance + activeAd.reward).toFixed(2);
       st.earned = +(st.earned + activeAd.reward).toFixed(2);
       st.tx.unshift({ title: `${activeAd.title} (+${activeAd.reward.toFixed(2)} ৳)`, status: "COMPLETED" });
+      const doneAd = activeAd;
       closeAdModal();
       saveLocal();
       await syncUserToCloud();
+      if (db) {
+        try {
+          await addDoc(collection(db, "ad_impressions"), {
+            userId: uid,
+            adminOwner: doneAd.owner || "A",
+            adTitle: doneAd.title,
+            reward: doneAd.reward,
+            adminShare: Number(cfg.adminAdShare || 0.5),
+            createdAt: Date.now()
+          });
+        } catch (_) {}
+      }
     }
 
     async function submitWithdraw() {
@@ -668,7 +704,7 @@
         const ad = list[i % list.length];
         const id = `ad_${i + 1}`;
         const done = st.doneIds.includes(id);
-        const title = `${ad.title || "অ্যাড"} #${i + 1}`;
+        const title = ad.title || "ডেইলি অ্যাড";
         html += `
           <div class="card-3d task-row">
             <div class="t-left">
@@ -679,7 +715,7 @@
                 <div class="t-rew">+${Number(ad.reward || 1).toFixed(2)} টাকা</div>
               </div>
             </div>
-            <button class="btn-go" ${done || locked ? "disabled" : ""} onclick="openAdBox('${id}','${title}',${ad.sec || 20},${ad.reward || 1})">${done ? "সম্পন্ন" : (locked ? "লকড" : "দেখুন")}</button>
+            <button class="btn-go" ${done || locked ? "disabled" : ""} onclick="openAdBox('${id}','${title.replace(/'/g, "")}',${ad.sec || 20},${ad.reward || 1})">${done ? "সম্পন্ন" : (locked ? "লকড" : "দেখুন")}</button>
           </div>`;
       }
       document.getElementById("taskList").innerHTML = html;
@@ -704,7 +740,12 @@
         if (d.dailyQuota !== undefined) cfg.dailyTaskLimit = Number(d.dailyQuota);
         if (d.referralLimit !== undefined) cfg.minRefs = Number(d.referralLimit);
         if (d.minWithdraw !== undefined && d.minWithdraw !== "") cfg.minWithdraw = Number(d.minWithdraw);
+        if (d.adminAdShare !== undefined) cfg.adminAdShare = Number(d.adminAdShare);
         if (d.noticeText !== undefined) cfg.noticeText = String(d.noticeText);
+        if (d.adminALink !== undefined) cfg.adminALink = String(d.adminALink);
+        if (d.adminBLink !== undefined) cfg.adminBLink = String(d.adminBLink);
+        if (d.adminSplitMode) cfg.adminSplitMode = String(d.adminSplitMode);
+        if (Array.isArray(d.ads) && d.ads.length) cfg.ads = d.ads;
         localStorage.setItem("adspulse_cfg_or_v4", JSON.stringify(cfg));
         render();
       });
