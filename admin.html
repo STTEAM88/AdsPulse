@@ -11,30 +11,23 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; padding: 14px; background: radial-gradient(circle at top, #ffedd5 0%, var(--bg) 58%); color: var(--text); }
-    .wrap { max-width: 760px; margin: 0 auto; }
+    .wrap { max-width: 780px; margin: 0 auto; }
 
     .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
     @media (min-width: 640px) { .stats { grid-template-columns: repeat(4, 1fr); } }
-    .stat { background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 14px; box-shadow: 0 8px 18px rgba(194,65,12,0.06); }
+    .stat { background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 14px; }
     .stat b { font-size: 20px; color: var(--or-deep); display: block; }
     .stat span { font-size: 12px; color: var(--muted); font-weight: 800; }
 
-    .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .menu-btn {
-      background: var(--card); border: 1.5px solid var(--line); color: var(--or-deep);
-      border-radius: 16px; padding: 13px; font-weight: 900; font-size: 13px; cursor: pointer;
-    }
-    .menu-btn.active {
-      background: linear-gradient(135deg, #fb923c, var(--or-deep)); color: #fff; border-color: transparent;
-    }
+    .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 640px) { .menu-grid { grid-template-columns: repeat(4, 1fr); } }
+    .menu-btn { background: var(--card); border: 1.5px solid var(--line); color: var(--or-deep); border-radius: 16px; padding: 12px; font-weight: 900; font-size: 13px; cursor: pointer; }
+    .menu-btn.active { background: linear-gradient(135deg, #fb923c, var(--or-deep)); color: #fff; border-color: transparent; }
 
     .card { background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; padding: 18px; margin-bottom: 14px; box-shadow: 0 12px 24px rgba(194,65,12,0.07); }
     h2, h3 { margin: 0 0 12px; color: var(--or-deep); font-size: 16px; }
     label { display: block; font-size: 12px; font-weight: 800; color: var(--muted); margin-top: 10px; }
-    input, textarea, select {
-      width: 100%; margin-top: 5px; padding: 11px 12px; border-radius: 14px;
-      border: 1.5px solid var(--line); background: #fff7ed; font-size: 13px; font-weight: 700; color: var(--text);
-    }
+    input, textarea, select { width: 100%; margin-top: 5px; padding: 11px 12px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff7ed; font-size: 13px; font-weight: 700; color: var(--text); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
 
@@ -57,70 +50,75 @@
 <body>
   <div class="wrap">
     <div class="stats">
+      <div class="stat"><b id="stAvail">0</b><span>বর্তমান অ্যাড</span></div>
       <div class="stat"><b id="stUsers">0</b><span>মোট ইউজার</span></div>
       <div class="stat"><b id="stActive">0</b><span>অ্যাক্টিভ (২৪ঘণ্টা)</span></div>
-      <div class="stat"><b id="stA">0 / 0৳</b><span>Slot A হিট/শেয়ার</span></div>
-      <div class="stat"><b id="stB">0 / 0৳</b><span>Slot B হিট/শেয়ার</span></div>
+      <div class="stat"><b id="stHits">0 / 0৳</b><span>Slot A / B লগ</span></div>
     </div>
 
     <div class="menu-grid">
-      <button class="menu-btn active" onclick="openTab('batches', this)">📦 ব্যাচ ও সেটিংস</button>
-      <button class="menu-btn" onclick="openTab('links', this)">🔗 ২ লিংক ও লগ</button>
+      <button class="menu-btn active" onclick="openTab('tasks', this)">📋 টাস্ক পুশ</button>
+      <button class="menu-btn" onclick="openTab('links', this)">🔗 ২ লিংক</button>
       <button class="menu-btn" onclick="openTab('users', this)">👥 ইউজার লিস্ট</button>
-      <button class="menu-btn" onclick="openTab('withdraws', this)">💸 উইথড্র লিস্ট</button>
+      <button class="menu-btn" onclick="openTab('withdraws', this)">💸 উইথড্র</button>
     </div>
 
-    <!-- BATCHES & CONFIG -->
-    <div id="tab-batches">
+    <!-- TASKS -->
+    <div id="tab-tasks">
       <div class="card">
-        <h2>নতুন টাস্ক ব্যাচ তৈরি (এক ক্লিকে লাইভ)</h2>
-        <label>ব্যাচের নাম</label>
-        <input id="bTitle" placeholder="যেমন: সকালের স্পন্সর অ্যাড" />
+        <h2>নতুন টাস্ক যুক্ত করুন (এক ক্লিকে লাইভ)</h2>
+        <label>টাইটেল</label>
+        <input id="tTitle" placeholder="যেমন: স্পন্সর অ্যাড দেখুন" />
         <div class="grid-2">
-          <div><label>কয়টা অ্যাড (Count)</label><input id="bCount" type="number" value="10" /></div>
-          <div><label>প্রতিটি অ্যাডের রেট (৳)</label><input id="bReward" type="number" step="0.05" value="5.00" /></div>
-          <div><label>সময় (সেকেন্ড)</label><input id="bSec" type="number" value="30" /></div>
+          <div><label>কয়টা অ্যাড</label><input id="tCount" type="number" value="10" /></div>
+          <div><label>রেট (৳)</label><input id="tReward" type="number" step="0.05" value="5.00" /></div>
+          <div><label>সময় (সেকেন্ড)</label><input id="tSec" type="number" value="20" /></div>
           <div><label>Admin Share / Ad (৳)</label><input id="adminAdShare" type="number" step="0.05" value="0.50" /></div>
         </div>
-        <button class="btn" id="addBatchBtn">+ ব্যাচ লিস্টে যোগ করুন</button>
-        <div id="batchListBox" style="margin-top:12px;"></div>
-        <button class="btn btn-ok" id="publishBatchesBtn" style="width:100%;">Save & Publish All Batches</button>
-        <div id="batchStatus" class="status"></div>
+        <div class="row-actions">
+          <button class="btn btn-ok" id="pushTaskBtn" style="flex:1;">Save & Publish (যুক্ত করুন)</button>
+          <button class="btn btn-bad" id="clearTasksBtn">সব টাস্ক ক্লিয়ার</button>
+        </div>
+        <div id="taskStatus" class="status"></div>
       </div>
 
       <div class="card">
-        <h3>গ্লোবাল সেটিংস ও নোটিশ</h3>
+        <h3>বর্তমান অ্যাড লিস্ট (<span id="taskListCount">0</span>টি)</h3>
+        <div id="taskListBox">লোড হচ্ছে...</div>
+      </div>
+
+      <div class="card">
+        <h3>সাধারণ সেটিংস</h3>
         <div class="grid-2">
           <div><label>Minimum Withdraw (৳)</label><input id="minWithdraw" type="number" value="50" /></div>
           <div><label>Referral Limit</label><input id="referralLimit" type="number" value="0" /></div>
         </div>
-        <label>Welcome / Notice Banner</label>
+        <label>নোটিশ ব্যানার</label>
         <textarea id="noticeText" rows="2"></textarea>
-        <button class="btn" id="saveGlobalBtn">Save Settings</button>
-        <div id="globalStatus" class="status"></div>
+        <button class="btn" id="saveSettingsBtn">Save Settings</button>
+        <div id="settingsStatus" class="status"></div>
       </div>
     </div>
 
-    <!-- TWO LINKS & LOGS -->
+    <!-- LINKS -->
     <div id="tab-links" style="display:none;">
       <div class="card">
         <h2>দুই ডিরেক্ট লিংক (৫০/৫০ রোটেশন)</h2>
-        <label>Direct Link 1 (URL)</label>
+        <label>Link 1 (URL)</label>
         <input id="adminALink" placeholder="https://..." />
-        <label>Direct Link 2 (URL)</label>
+        <label>Link 2 (URL)</label>
         <input id="adminBLink" placeholder="https://..." />
         <label>Rotation Mode</label>
         <select id="adminSplitMode">
-          <option value="50_50">50/50 Alternate (1 → 2 → 1 → 2)</option>
+          <option value="50_50">50/50 Alternate</option>
           <option value="A_only">Link 1 Only</option>
           <option value="B_only">Link 2 Only</option>
         </select>
         <button class="btn" id="saveLinksBtn">Save Links</button>
         <div id="linksStatus" class="status"></div>
       </div>
-
       <div class="card">
-        <h3>সাম্প্রতিক ইম্প্রেশন লগ (UID অনুযায়ী)</h3>
+        <h3>ইম্প্রেশন লগ (UID অনুযায়ী)</h3>
         <div id="logsBox">লোড হচ্ছে...</div>
       </div>
     </div>
@@ -133,12 +131,11 @@
           <input id="userIdInput" placeholder="Telegram User ID" />
           <input id="userBalanceInput" type="number" step="0.01" placeholder="New Balance" />
         </div>
-        <button class="btn" id="saveUserBtn">Update User Balance</button>
+        <button class="btn" id="saveUserBtn">Update Balance</button>
         <div id="userStatus" class="status"></div>
       </div>
-
       <div class="card">
-        <h3>সব ইউজারের লিস্ট</h3>
+        <h3>সব ইউজারের লিস্ট (অ্যাক্টিভ / রেফার / ব্যালেন্স / আজকের কাজ)</h3>
         <div id="usersBox">লোড হচ্ছে...</div>
       </div>
     </div>
@@ -158,61 +155,85 @@
     import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
     const db = getFirestore(initializeApp(window.ADSPULSE_FIREBASE_CONFIG));
-    let batches = [{ id: "b_default", title: "স্পন্সর অ্যাড", count: 10, sec: 20, reward: 1.0 }];
+    const dayKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
+    let tasks = [];
 
     window.openTab = (name, btn) => {
-      ["batches", "links", "users", "withdraws"].forEach(t => {
+      ["tasks", "links", "users", "withdraws"].forEach(t => {
         document.getElementById("tab-" + t).style.display = t === name ? "block" : "none";
       });
       document.querySelectorAll(".menu-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
     };
 
-    function renderBatches() {
-      batchListBox.innerHTML = batches.map((b, i) => `
+    function renderTasksBox() {
+      stAvail.textContent = tasks.length;
+      taskListCount.textContent = tasks.length;
+      taskListBox.innerHTML = tasks.length ? tasks.map((t, idx) => `
         <div class="item-card">
           <div class="item-top">
-            <div><b>${b.title}</b> • ${b.count}টি অ্যাড • ${b.sec}s • +${Number(b.reward).toFixed(2)} ৳</div>
-            <button class="btn-sm btn-bad" onclick="delBatch(${i})">মুছুন</button>
+            <div><b>#${idx + 1} ${t.title}</b> • ${t.sec}s • +${Number(t.reward).toFixed(2)} ৳</div>
+            <button class="btn-sm btn-bad" onclick="removeTask(${idx})">মুছুন</button>
           </div>
         </div>
-      `).join("") || `<div class="item-sub">কোনো ব্যাচ নেই।</div>`;
+      `).join("") : `<div class="item-sub">বর্তমানে কোনো টাস্ক নেই।</div>`;
     }
-    window.delBatch = (i) => { batches.splice(i, 1); renderBatches(); };
 
-    addBatchBtn.addEventListener("click", () => {
-      const title = bTitle.value.trim() || "স্পন্সর অ্যাড";
-      const count = Math.max(1, Number(bCount.value || 1));
-      const sec = Math.max(5, Number(bSec.value || 20));
-      const reward = Math.max(0.05, Number(bReward.value || 1));
-      batches.push({ id: "b_" + Date.now(), title, count, sec, reward });
-      bTitle.value = "";
-      renderBatches();
+    async function syncTasks(msg) {
+      await setDoc(doc(db, "config", "main"), {
+        dayKey: dayKey(),
+        tasks,
+        adminAdShare: Number(adminAdShare.value || 0.5),
+        updatedAt: Date.now()
+      }, { merge: true });
+      renderTasksBox();
+      taskStatus.textContent = msg;
+    }
+
+    window.removeTask = async (idx) => {
+      tasks.splice(idx, 1);
+      await syncTasks("একটি টাস্ক মুছে ফেলা হয়েছে।");
+    };
+
+    pushTaskBtn.addEventListener("click", async () => {
+      const title = tTitle.value.trim() || "স্পন্সর অ্যাড";
+      const count = Math.max(1, Math.min(200, Number(tCount.value || 1)));
+      const reward = Math.max(0.05, Number(tReward.value || 1));
+      const sec = Math.max(5, Number(tSec.value || 20));
+      const stamp = Date.now();
+      for (let i = 0; i < count; i++) {
+        tasks.push({ id: `t_${stamp}_${i}`, title, sec, reward });
+      }
+      tTitle.value = "";
+      await syncTasks(`${count}টি নতুন টাস্ক লাইভ হয়েছে! মোট: ${tasks.length}টি।`);
     });
 
-    async function saveConfig(payload, statusEl, msg) {
-      statusEl.textContent = "Saving...";
-      await setDoc(doc(db, "config", "main"), { ...payload, updatedAt: Date.now() }, { merge: true });
-      statusEl.textContent = msg;
-    }
+    clearTasksBtn.addEventListener("click", async () => {
+      tasks = [];
+      await syncTasks("সব টাস্ক ক্লিয়ার করা হয়েছে।");
+    });
 
-    publishBatchesBtn.addEventListener("click", () =>
-      saveConfig({ batches, adminAdShare: Number(adminAdShare.value || 0.5) }, batchStatus, "All batches published!")
-    );
-    saveGlobalBtn.addEventListener("click", () =>
-      saveConfig({
+    saveSettingsBtn.addEventListener("click", async () => {
+      settingsStatus.textContent = "Saving...";
+      await setDoc(doc(db, "config", "main"), {
         minWithdraw: Number(minWithdraw.value || 50),
         referralLimit: Number(referralLimit.value || 0),
-        noticeText: noticeText.value.trim()
-      }, globalStatus, "Settings saved!")
-    );
-    saveLinksBtn.addEventListener("click", () =>
-      saveConfig({
+        noticeText: noticeText.value.trim(),
+        updatedAt: Date.now()
+      }, { merge: true });
+      settingsStatus.textContent = "Settings saved!";
+    });
+
+    saveLinksBtn.addEventListener("click", async () => {
+      linksStatus.textContent = "Saving...";
+      await setDoc(doc(db, "config", "main"), {
         adminALink: adminALink.value.trim(),
         adminBLink: adminBLink.value.trim(),
-        adminSplitMode: adminSplitMode.value
-      }, linksStatus, "Links saved!")
-    );
+        adminSplitMode: adminSplitMode.value,
+        updatedAt: Date.now()
+      }, { merge: true });
+      linksStatus.textContent = "Links saved!";
+    });
 
     saveUserBtn.addEventListener("click", async () => {
       const uid = userIdInput.value.trim();
@@ -226,7 +247,7 @@
       const snap = await getDoc(doc(db, "config", "main"));
       if (snap.exists()) {
         const d = snap.data();
-        if (Array.isArray(d.batches) && d.batches.length) batches = d.batches;
+        if (Array.isArray(d.tasks)) tasks = d.tasks;
         if (d.adminAdShare !== undefined) adminAdShare.value = d.adminAdShare;
         if (d.minWithdraw !== undefined) minWithdraw.value = d.minWithdraw;
         if (d.referralLimit !== undefined) referralLimit.value = d.referralLimit;
@@ -235,18 +256,19 @@
         if (d.adminBLink !== undefined) adminBLink.value = d.adminBLink;
         if (d.adminSplitMode) adminSplitMode.value = d.adminSplitMode;
       }
-      renderBatches();
+      renderTasksBox();
     })();
 
     onSnapshot(collection(db, "users"), (snap) => {
-      const now = Date.now();
+      const now = Date.now(), today = dayKey();
       let total = 0, active = 0, rows = [];
       snap.forEach((d) => {
         total++;
         const u = d.data();
         const isActive = now - Number(u.lastActiveAt || u.updatedAt || 0) < 86400000;
         if (isActive) active++;
-        rows.push({ id: d.id, ...u, isActive });
+        const doneToday = u.day === today ? Number(u.todayDoneCount || 0) : 0;
+        rows.push({ id: d.id, ...u, isActive, doneToday });
       });
       stUsers.textContent = total;
       stActive.textContent = active;
@@ -256,22 +278,20 @@
             <div><b>ID: ${u.id}</b> • ব্যালেন্স: ${Number(u.balance || 0).toFixed(2)} ৳</div>
             <span class="pill ${u.isActive ? "pill-ok" : "pill-bad"}">${u.isActive ? "Active" : "Inactive"}</span>
           </div>
-          <div class="item-sub">মোট আয়: ${Number(u.earned || 0).toFixed(2)} ৳ • রেফারেল: ${Number(u.referrals || 0)} জন</div>
+          <div class="item-sub">আজকের কাজ: ${u.doneToday}টি • মোট আয়: ${Number(u.earned || 0).toFixed(2)} ৳ • রেফারেল: ${Number(u.referrals || 0)} জন</div>
         </div>
       `).join("") : "কোনো ইউজার নেই।";
     });
 
     onSnapshot(collection(db, "ad_impressions"), (snap) => {
-      let aCnt = 0, bCnt = 0, aSum = 0, bSum = 0, logs = [];
+      let aCnt = 0, bCnt = 0, sum = 0, logs = [];
       snap.forEach((d) => {
         const x = d.data();
-        const sh = Number(x.adminShare || 0);
-        if (x.adminOwner === "B") { bCnt++; bSum += sh; }
-        else { aCnt++; aSum += sh; }
+        sum += Number(x.adminShare || 0);
+        if (x.adminOwner === "B") bCnt++; else aCnt++;
         logs.push(x);
       });
-      stA.textContent = `${aCnt} / ${aSum.toFixed(2)}৳`;
-      stB.textContent = `${bCnt} / ${bSum.toFixed(2)}৳`;
+      stHits.textContent = `${aCnt}/${bCnt} • ${sum.toFixed(1)}৳`;
       logs.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
       logsBox.innerHTML = logs.slice(0, 25).map(x => `
         <div class="item-card">
@@ -305,8 +325,7 @@
                 <button class="btn-sm btn-bad" onclick="setWd('${w.id}','rejected')">Reject</button>
               </div>
             ` : ""}
-          </div>
-        `;
+          </div>`;
       }).join("");
     });
 
