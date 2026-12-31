@@ -7,24 +7,15 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #fffaf5;
-      --card: #ffffff;
-      --or: #f97316;
-      --or-deep: #c2410c;
-      --or-soft: #ffedd5;
-      --line: #fed7aa;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --ok: #059669;
+      --bg: #fffaf5; --card: #ffffff; --or: #f97316; --or-deep: #c2410c;
+      --or-soft: #ffedd5; --line: #fed7aa; --text: #1f2937; --muted: #6b7280; --ok: #059669;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; color: var(--text); padding-bottom: 94px; background: radial-gradient(circle at top, #ffedd5 0%, var(--bg) 58%); }
 
     .topbar {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(255,255,255,0.96); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line); padding: 10px 12px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.96); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line); padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 16px; color: var(--or-deep); }
     .brand-img { width: 34px; height: 34px; border-radius: 10px; object-fit: contain; background: #fff; border: 1px solid var(--line); padding: 2px; }
@@ -41,12 +32,6 @@
       background: linear-gradient(135deg, #fb923c 0%, #f97316 52%, #c2410c 100%);
       border: 1.5px solid #fdba74; animation: orangePulse 2.8s ease-in-out infinite;
     }
-    .bal-orange::after {
-      content: ""; position: absolute; inset: -130% -65%;
-      background: linear-gradient(115deg, transparent 36%, rgba(255,255,255,0.48) 50%, transparent 64%);
-      animation: sheen 3.8s infinite; pointer-events: none;
-    }
-    @keyframes sheen { 0% { transform: translateX(-48%) rotate(10deg); } 100% { transform: translateX(48%) rotate(10deg); } }
     @keyframes orangePulse {
       0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 14px 30px rgba(249,115,22,0.28); }
       50% { transform: translateY(-2px) scale(1.012); box-shadow: 0 20px 36px rgba(249,115,22,0.42); }
@@ -71,13 +56,10 @@
     .bonus-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
     .bonus-row { padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .bonus-row.pulse-bonus { animation: bonusPop 1.8s ease-in-out infinite; border-color: #fb923c; }
-    @keyframes bonusPop {
-      0%, 100% { transform: scale(1); box-shadow: 0 10px 22px rgba(249,115,22,0.12); }
-      50% { transform: scale(1.018); box-shadow: 0 16px 28px rgba(249,115,22,0.28); }
-    }
+    @keyframes bonusPop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.018); } }
     .b-left { display: flex; align-items: center; gap: 10px; }
     .b-ico { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; border: 1px solid var(--line); background: #fff; flex-shrink: 0; }
-    .b-title { font-weight: 900; font-size: 13px; color: var(--text); }
+    .b-title { font-weight: 900; font-size: 13px; }
     .b-sub { font-size: 12px; color: var(--ok); font-weight: 800; margin-top: 2px; }
     .b-actions { display: flex; gap: 6px; flex-shrink: 0; }
     .btn-link { border: 1px solid var(--line); background: var(--or-soft); color: var(--or-deep); border-radius: 11px; padding: 8px 10px; font-weight: 800; font-size: 12px; cursor: pointer; }
@@ -93,23 +75,12 @@
     .btn-claim { background: linear-gradient(145deg, #10b981, #059669); }
     .btn-go:disabled { background: #cbd5e1; cursor: not-allowed; }
 
-    .wd-field {
-      display: flex; align-items: center; gap: 10px;
-      background: #fff7ed; border: 1.5px solid var(--line);
-      border-radius: 16px; padding: 4px 12px; margin-bottom: 10px;
-    }
-    .wd-ico {
-      width: 30px; height: 30px; border-radius: 10px; flex-shrink: 0;
-      display: grid; place-items: center; font-weight: 900; font-size: 13px;
-      background: linear-gradient(145deg, #fb923c, var(--or-deep)); color: #fff;
-    }
-    .wd-field select, .wd-field input {
-      width: 100%; border: 0; background: transparent; padding: 11px 2px;
-      font-size: 14px; font-weight: 700; color: var(--text); outline: none;
-    }
+    .wd-field { display: flex; align-items: center; gap: 10px; background: #fff7ed; border: 1.5px solid var(--line); border-radius: 16px; padding: 4px 12px; margin-bottom: 10px; }
+    .wd-ico { width: 30px; height: 30px; border-radius: 10px; flex-shrink: 0; display: grid; place-items: center; font-weight: 900; font-size: 13px; background: linear-gradient(145deg, #fb923c, var(--or-deep)); color: #fff; }
+    .wd-field select, .wd-field input { width: 100%; border: 0; background: transparent; padding: 11px 2px; font-size: 14px; font-weight: 700; color: var(--text); outline: none; }
 
     .wd-hist-card { padding: 13px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .wd-meta { font-size: 13px; font-weight: 800; color: var(--text); }
+    .wd-meta { font-size: 13px; font-weight: 800; }
     .wd-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .badge-ok { color: #059669; font-weight: 900; font-size: 12px; white-space: nowrap; }
     .badge-bad { color: #dc2626; font-weight: 900; font-size: 12px; white-space: nowrap; }
@@ -121,11 +92,7 @@
     .stat-4 b { font-size: 18px; display: block; color: var(--or-deep); }
     .stat-4 span { font-size: 11px; color: var(--muted); }
     .menu-card { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; cursor: pointer; font-weight: 800; }
-    .support-card {
-      padding: 15px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
-      cursor: pointer; font-weight: 900; color: #fff;
-      background: linear-gradient(135deg, #fb923c, var(--or-deep)); border-color: #fdba74;
-    }
+    .support-card { padding: 15px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; cursor: pointer; font-weight: 900; color: #fff; background: linear-gradient(135deg, #fb923c, var(--or-deep)); border-color: #fdba74; }
 
     .nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: rgba(255,255,255,0.97); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 6px 10px; }
     .nav button { background: none; border: 0; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; }
@@ -138,16 +105,21 @@
     .m-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .m-head h4 { margin: 0; color: var(--or-deep); font-size: 15px; }
     .m-close { border: 0; background: var(--or-soft); color: var(--or-deep); width: 32px; height: 32px; border-radius: 10px; font-weight: 900; cursor: pointer; }
-    .btn-confirm-or {
-      width: 100%; margin-top: 14px; padding: 13px; border: 0; border-radius: 14px;
-      background: linear-gradient(135deg, #fb923c, var(--or-deep));
-      color: #fff; font-size: 14px; font-weight: 900; cursor: pointer;
-    }
-    .ad-frame-box { border-radius: 16px; border: 2px solid var(--line); background: #fff7ed; overflow: hidden; margin-bottom: 10px; }
-    .ad-timer-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: linear-gradient(90deg, #fb923c, #c2410c); color: #fff; font-weight: 900; font-size: 13px; }
-    .ad-stage { width: 100%; height: 250px; background: #fff; position: relative; display: grid; place-items: center; }
-    .ad-stage iframe { width: 100%; height: 100%; border: 0; }
+    .btn-confirm-or { width: 100%; margin-top: 14px; padding: 13px; border: 0; border-radius: 14px; background: linear-gradient(135deg, #fb923c, var(--or-deep)); color: #fff; font-size: 14px; font-weight: 900; cursor: pointer; }
     .item-row { padding: 10px 12px; border-radius: 12px; background: #fff7ed; border: 1px solid var(--line); margin-bottom: 8px; display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; }
+
+    .ad-runner {
+      position: fixed; inset: 0; z-index: 80; display: none; flex-direction: column; justify-content: space-between;
+      background: linear-gradient(180deg, #111827 0%, #1f2937 65%, #fffaf5 65%);
+      padding: 16px;
+    }
+    .ad-runner.open { display: flex; }
+    .runner-top {
+      background: linear-gradient(135deg, #fb923c, #c2410c); color: #fff;
+      border-radius: 18px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 12px 26px rgba(0,0,0,0.25);
+    }
+    .runner-card { background: #fff; border: 1.5px solid var(--line); border-radius: 22px; padding: 18px; text-align: center; }
   </style>
 </head>
 <body>
@@ -165,7 +137,6 @@
   </div>
 
   <div class="wrap">
-    <!-- HOME -->
     <div id="tab-home">
       <div class="card-3d bal-orange">
         <div class="bal-lbl">মেইন ব্যালেন্স</div>
@@ -176,10 +147,10 @@
         </div>
       </div>
 
-      <div class="sec-title"><h3>আজকের কোটা ও প্রুফ</h3><span id="hLim">0 / 50</span></div>
+      <div class="sec-title"><h3>আজকের কোটা ও প্রুফ</h3><span id="hLim">0 / 0</span></div>
       <div class="slots-2">
         <div class="card-3d slot-box" onclick="go('task')">
-          <div class="or-icon" id="s0Num">0/50</div>
+          <div class="or-icon" id="s0Num">0/0</div>
           <b>দৈনিক টাস্ক কোটা</b>
           <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="s0Sub">টাস্কে যান</div>
         </div>
@@ -193,56 +164,25 @@
       <div class="sec-title"><h3>ওয়েলকাম ও ফলো বোনাস</h3><span>একবার</span></div>
       <div class="bonus-list">
         <div class="card-3d bonus-row pulse-bonus" id="card-bonus-tg">
-          <div class="b-left">
-            <img class="b-ico" src="./IMG_3db8aeb6-7bc1-4d07-8811-dd719b0366f1.jpg" alt="Telegram" onerror="this.style.display='none'" />
-            <div>
-              <div class="b-title">Telegram চ্যানেল জয়েন</div>
-              <div class="b-sub">+30.00 টাকা বোনাস</div>
-            </div>
-          </div>
-          <div class="b-actions">
-            <button class="btn-link" onclick="openBonusLink('tg')">জয়েন</button>
-            <button class="btn-go btn-claim" id="btn-bonus-tg" onclick="claimBonus('tg')">ক্লেইম</button>
-          </div>
+          <div class="b-left"><img class="b-ico" src="./IMG_3db8aeb6-7bc1-4d07-8811-dd719b0366f1.jpg" alt="TG" onerror="this.style.display='none'" /><div><div class="b-title">Telegram চ্যানেল জয়েন</div><div class="b-sub">+30.00 টাকা বোনাস</div></div></div>
+          <div class="b-actions"><button class="btn-link" onclick="openBonusLink('tg')">জয়েন</button><button class="btn-go btn-claim" id="btn-bonus-tg" onclick="claimBonus('tg')">ক্লেইম</button></div>
         </div>
-
         <div class="card-3d bonus-row pulse-bonus" id="card-bonus-fb">
-          <div class="b-left">
-            <img class="b-ico" src="./IMG_afbe65c6-f23f-4c56-a349-3184fdea0df4.jpg" alt="Facebook" onerror="this.style.display='none'" />
-            <div>
-              <div class="b-title">Facebook পেজ ফলো</div>
-              <div class="b-sub">+30.00 টাকা বোনাস</div>
-            </div>
-          </div>
-          <div class="b-actions">
-            <button class="btn-link" onclick="openBonusLink('fb')">ফলো</button>
-            <button class="btn-go btn-claim" id="btn-bonus-fb" onclick="claimBonus('fb')">ক্লেইম</button>
-          </div>
+          <div class="b-left"><img class="b-ico" src="./IMG_afbe65c6-f23f-4c56-a349-3184fdea0df4.jpg" alt="FB" onerror="this.style.display='none'" /><div><div class="b-title">Facebook পেজ ফলো</div><div class="b-sub">+30.00 টাকা বোনাস</div></div></div>
+          <div class="b-actions"><button class="btn-link" onclick="openBonusLink('fb')">ফলো</button><button class="btn-go btn-claim" id="btn-bonus-fb" onclick="claimBonus('fb')">ক্লেইম</button></div>
         </div>
-
         <div class="card-3d bonus-row pulse-bonus" id="card-bonus-tt">
-          <div class="b-left">
-            <img class="b-ico" src="./IMG_d29d945e-fbe2-4a8a-a744-08b3f060238f.png" alt="TikTok" onerror="this.style.display='none'" />
-            <div>
-              <div class="b-title">TikTok আইডি ফলো</div>
-              <div class="b-sub">+20.00 টাকা বোনাস</div>
-            </div>
-          </div>
-          <div class="b-actions">
-            <button class="btn-link" onclick="openBonusLink('tt')">ফলো</button>
-            <button class="btn-go btn-claim" id="btn-bonus-tt" onclick="claimBonus('tt')">ক্লেইম</button>
-          </div>
+          <div class="b-left"><img class="b-ico" src="./IMG_d29d945e-fbe2-4a8a-a744-08b3f060238f.png" alt="TT" onerror="this.style.display='none'" /><div><div class="b-title">TikTok আইডি ফলো</div><div class="b-sub">+20.00 টাকা বোনাস</div></div></div>
+          <div class="b-actions"><button class="btn-link" onclick="openBonusLink('tt')">ফলো</button><button class="btn-go btn-claim" id="btn-bonus-tt" onclick="claimBonus('tt')">ক্লেইম</button></div>
         </div>
       </div>
     </div>
 
-    <!-- TASK -->
     <div id="tab-task" style="display:none;">
-      <div class="sec-title"><h3>আজকের অ্যাড ও টাস্ক</h3><span id="taskCnt">0 / 50</span></div>
+      <div class="sec-title"><h3>আজকের অ্যাড ও টাস্ক</h3><span id="taskCnt">0 / 0</span></div>
       <div class="task-list" id="taskList"></div>
     </div>
 
-    <!-- WITHDRAW -->
     <div id="tab-withdraw" style="display:none;">
       <div class="card-3d bal-orange" style="margin-bottom:12px;padding:16px;">
         <div class="bal-lbl">উত্তোলনযোগ্য ব্যালেন্স</div>
@@ -250,37 +190,18 @@
         <div style="font-size:12px;" id="wCond">শর্ত: কমপক্ষে ০ জন রেফারেল</div>
       </div>
       <div class="card-3d doc-card">
-        <div class="wd-field">
-          <div class="wd-ico">🏦</div>
-          <select id="wMethod" onchange="syncMethodSelect()">
-            <option value="bKash" data-base-min="100">bKash (Min 100)</option>
-            <option value="Nagad" data-base-min="100">Nagad (Min 100)</option>
-            <option value="Rocket" data-base-min="200">Rocket (Min 200)</option>
-          </select>
-        </div>
-
-        <div class="wd-field">
-          <div class="wd-ico">💳</div>
-          <input id="wAcc" placeholder="01XXXXXXXXX" />
-        </div>
-
-        <div class="wd-field">
-          <div class="wd-ico">৳</div>
-          <input id="wAmt" type="number" placeholder="অ্যামাউন্ট (টাকায়)" />
-        </div>
-
+        <div class="wd-field"><div class="wd-ico">🏦</div><select id="wMethod" onchange="syncMethodSelect()"><option value="bKash" data-base-min="100">bKash (Min 100)</option><option value="Nagad" data-base-min="100">Nagad (Min 100)</option><option value="Rocket" data-base-min="200">Rocket (Min 200)</option></select></div>
+        <div class="wd-field"><div class="wd-ico">💳</div><input id="wAcc" placeholder="01XXXXXXXXX" /></div>
+        <div class="wd-field"><div class="wd-ico">৳</div><input id="wAmt" type="number" placeholder="অ্যামাউন্ট (টাকায়)" /></div>
         <button class="btn-go" style="width:100%;padding:13px;font-size:14px;" onclick="submitWithdraw()">উইথড্র রিকোয়েস্ট করুন</button>
       </div>
-
       <div class="sec-title"><h3>উইথড্র হিস্ট্রি</h3><span id="wdHistCnt">0টি</span></div>
       <div id="wdHistoryCards"></div>
     </div>
 
-    <!-- PROFILE -->
     <div id="tab-profile" style="display:none;">
       <div class="card-3d prof-banner">
-        <img class="prof-logo" src="./file_00000000f890921196454361e5087128.png" alt="AdsPulse"
-             onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='./logo.png';}else{this.style.display='none';}" />
+        <img class="prof-logo" src="./file_00000000f890921196454361e5087128.png" alt="AdsPulse" onerror="this.style.display='none'" />
         <div style="font-weight:900;font-size:18px;" id="pName">Telegram User</div>
         <div style="font-size:12px;opacity:0.95;" id="pUid">Telegram ID: Guest</div>
       </div>
@@ -297,32 +218,36 @@
     </div>
   </div>
 
-  <!-- Welcome Pop Notice Modal -->
+  <!-- Fullscreen Ad Runner -->
+  <div class="ad-runner" id="adRunner">
+    <div class="runner-top">
+      <div>
+        <div style="font-weight:900;font-size:14px;" id="runTitle">স্পন্সর অ্যাড</div>
+        <div style="font-size:12px;opacity:0.95;" id="runReward">রিওয়ার্ড: +0.00 ৳</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-weight:900;font-size:18px;" id="runTimer">20s</div>
+        <button class="notice-pill" style="margin-top:4px;" onclick="closeRunner()">বন্ধ</button>
+      </div>
+    </div>
+
+    <div class="runner-card">
+      <div style="font-size:13px;color:var(--muted);font-weight:700;margin-bottom:12px;">
+        অ্যাড পেজ ফুল-স্ক্রিনে ওপেন হয়েছে। টাইমার শেষ হলে Claim করুন।
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-go" style="flex:1;padding:12px;" onclick="reopenAdUrl()">আবার অ্যাড খুলুন</button>
+        <button class="btn-go btn-claim" id="runClaimBtn" style="flex:1;padding:12px;" disabled onclick="claimRunnerAd()">Claim</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notice Modal -->
   <div class="modal-bg" id="noticeModal">
     <div class="modal">
       <div class="m-head"><h4 id="nTitle">📢 AdsPulse নোটিশ</h4><button class="m-close" onclick="closeNotice()">✕</button></div>
       <div id="nBody" style="font-size:13px;line-height:1.7;white-space:pre-line;"></div>
       <button class="btn-confirm-or" onclick="closeNotice()">কনফার্ম</button>
-    </div>
-  </div>
-
-  <!-- Boxed Countdown Ad Modal -->
-  <div class="modal-bg" id="adModal">
-    <div class="modal">
-      <div class="m-head"><h4 id="adMTitle">অ্যাড বক্স</h4><button class="m-close" onclick="closeAdModal()">✕</button></div>
-      <div class="ad-frame-box">
-        <div class="ad-timer-bar">
-          <span id="cdStatus">অ্যাড চলছে...</span>
-          <span id="cdNum">20s</span>
-        </div>
-        <div class="ad-stage">
-          <iframe id="adIframe" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>
-        </div>
-      </div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn-go" style="flex:1;" onclick="openCurrentAdLink()">বাইরে খুলুন</button>
-        <button class="btn-go btn-claim" id="cdClaimBtn" style="flex:1;" disabled onclick="claimAdBox()">Claim</button>
-      </div>
     </div>
   </div>
 
@@ -344,9 +269,7 @@
   <script src="./firebase-config.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import {
-      getFirestore, doc, setDoc, onSnapshot, addDoc, collection, query, where
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, onSnapshot, addDoc, collection, query, where } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
     const SUPPORT_TG_USERNAME = "TUSHAT4T7";
     const BONUS_ITEMS = {
@@ -360,108 +283,141 @@
     const u = tg?.initDataUnsafe?.user || { id: 0, first_name: "Telegram User" };
     const uid = String(u.id || localStorage.getItem("adspulse_uid") || "guest_demo");
     localStorage.setItem("adspulse_uid", uid);
-    const today = () => new Date().toISOString().slice(0, 10);
+
+    const getDayKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
 
     const cfg = Object.assign({
-      dailyTaskLimit: 50,
-      minRefs: 0,
-      minWithdraw: null,
-      adminAdShare: 0.5,
-      adminALink: "",
-      adminBLink: "",
-      adminSplitMode: "50_50",
+      minRefs: 0, minWithdraw: null, adminAdShare: 0.5,
+      adminALink: "", adminBLink: "", adminSplitMode: "50_50",
       noticeTitle: "📢 AdsPulse নোটিশ",
-      noticeText: "✨ স্বাগতম AdsPulse-এ!\n• সঠিক নম্বর ও তথ্য দিয়ে উইথড্র করুন।\n• আজকের কোটা শেষ হলে পরের দিন আনলক হবে।",
-      poolA: [],
-      poolB: [],
-      ads: [
-        { title: "স্পন্সর অ্যাড #1", sec: 20, reward: 1.00 },
-        { title: "ভিডিও ভিজিট #2", sec: 30, reward: 1.50 },
-        { title: "পার্টনার অফার #3", sec: 25, reward: 1.25 }
-      ]
-    }, JSON.parse(localStorage.getItem("adspulse_cfg_or_v4") || "{}"));
+      noticeText: "✨ স্বাগতম AdsPulse-এ!\n• রাত ১২টায় (BD সময়) দৈনিক কোটা রিসেট হয়।",
+      tasks: []
+    }, JSON.parse(localStorage.getItem("adspulse_cfg_v7") || "{}"));
 
     let st = Object.assign({
       balance: 0, earned: 0, adsCount: 0, withdrawCount: 0,
-      joinedAt: Date.now(), day: today(), todayDone: 0, doneIds: [],
+      joinedAt: Date.now(), day: getDayKey(), doneIds: [],
       bonusesClaimed: { tg: false, fb: false, tt: false },
       bonusesOpened: { tg: false, fb: false, tt: false },
-      referrals: 0, referralList: [],
-      withdrawRecords: [], tx: [], turn: 0
-    }, JSON.parse(localStorage.getItem("adspulse_st_or_v4") || "{}"));
+      referrals: 0, referralList: [], withdrawRecords: [], tx: [], turn: 0
+    }, JSON.parse(localStorage.getItem("adspulse_st_v7") || "{}"));
 
     st.bonusesClaimed = Object.assign({ tg: false, fb: false, tt: false }, st.bonusesClaimed || {});
     st.bonusesOpened = Object.assign({ tg: false, fb: false, tt: false }, st.bonusesOpened || {});
-    if (st.day !== today()) { st.day = today(); st.todayDone = 0; st.doneIds = []; }
+    if (st.day !== getDayKey()) { st.day = getDayKey(); st.doneIds = []; }
 
     let pay = { method: "bKash", min: 100 };
     let activeAd = null, cdLeft = 0, cdTimer = null, db = null;
-    const saveLocal = () => { localStorage.setItem("adspulse_st_or_v4", JSON.stringify(st)); render(); };
+    const saveLocal = () => { localStorage.setItem("adspulse_st_v7", JSON.stringify(st)); render(); };
 
-    function getActiveMinWithdraw() {
-      if (cfg.minWithdraw !== null && cfg.minWithdraw !== undefined && !Number.isNaN(Number(cfg.minWithdraw))) {
-        return Number(cfg.minWithdraw);
-      }
-      return Number(pay.min || 100);
-    }
+    const getActiveMinWithdraw = () => (cfg.minWithdraw !== null && cfg.minWithdraw !== undefined && !Number.isNaN(Number(cfg.minWithdraw))) ? Number(cfg.minWithdraw) : Number(pay.min || 100);
 
     function syncMethodSelect() {
       const sel = document.getElementById("wMethod");
-      const baseMin = Number(sel.options[sel.selectedIndex]?.dataset?.baseMin || 100);
-      pay = { method: sel.value, min: baseMin };
+      pay = { method: sel.value, min: Number(sel.options[sel.selectedIndex]?.dataset?.baseMin || 100) };
       render();
     }
 
     function refreshMethodLabels(minReq) {
       const sel = document.getElementById("wMethod");
       Array.from(sel.options).forEach((opt) => {
-        const val = opt.value;
         const m = cfg.minWithdraw !== null && cfg.minWithdraw !== undefined ? minReq : Number(opt.dataset.baseMin || 100);
-        opt.textContent = `${val} (Min ${m})`;
+        opt.textContent = `${opt.value} (Min ${m})`;
       });
     }
 
-    async function syncUserToCloud() {
-      if (!db) return;
-      try {
-        await setDoc(doc(db, "users", uid), {
-          balance: Number(st.balance || 0),
-          earned: Number(st.earned || 0),
-          referrals: Number(st.referrals || 0),
-          bonusesClaimed: st.bonusesClaimed,
-          updatedAt: Date.now()
-        }, { merge: true });
-      } catch (_) {}
+    function pickRotatedAd() {
+      const mode = cfg.adminSplitMode || "50_50";
+      const a = (cfg.adminALink || "").trim();
+      const b = (cfg.adminBLink || "").trim();
+      let owner = "A", url = a;
+      if (mode === "B_only") { owner = "B"; url = b || a; }
+      else if (mode === "50_50") {
+        if (st.turn % 2 === 1 && b) { owner = "B"; url = b; }
+        else { owner = "A"; url = a || b; }
+      }
+      st.turn++;
+      return { owner, url };
+    }
+
+    function openExternalUrl(url) {
+      if (!url) return;
+      if (tg?.openLink) tg.openLink(url);
+      else window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function startAdRunner(id, title, sec, reward) {
+      if (st.doneIds.includes(id)) return;
+      const rot = pickRotatedAd();
+      activeAd = { id, title, sec: Number(sec || 20), reward: Number(reward || 1), owner: rot.owner, url: rot.url };
+      cdLeft = activeAd.sec;
+
+      document.getElementById("runTitle").textContent = activeAd.title;
+      document.getElementById("runReward").textContent = `রিওয়ার্ড: +${activeAd.reward.toFixed(2)} ৳`;
+      document.getElementById("runTimer").textContent = `${cdLeft}s`;
+      const btn = document.getElementById("runClaimBtn");
+      btn.disabled = true; btn.textContent = "অপেক্ষা করুন...";
+      document.getElementById("adRunner").classList.add("open");
+
+      if (activeAd.url) openExternalUrl(activeAd.url);
+
+      clearInterval(cdTimer);
+      cdTimer = setInterval(() => {
+        cdLeft--;
+        document.getElementById("runTimer").textContent = `${Math.max(0, cdLeft)}s`;
+        if (cdLeft <= 0) { clearInterval(cdTimer); btn.disabled = false; btn.textContent = "Claim করুন"; }
+      }, 1000);
+    }
+
+    function reopenAdUrl() { if (activeAd?.url) openExternalUrl(activeAd.url); }
+    function closeRunner() { clearInterval(cdTimer); document.getElementById("adRunner").classList.remove("open"); }
+
+    async function claimRunnerAd() {
+      if (!activeAd || cdLeft > 0) return;
+      st.doneIds.push(activeAd.id);
+      st.adsCount++;
+      st.balance = +(st.balance + activeAd.reward).toFixed(2);
+      st.earned = +(st.earned + activeAd.reward).toFixed(2);
+      st.tx.unshift({ title: `${activeAd.title} (+${activeAd.reward.toFixed(2)} ৳)`, status: "COMPLETED" });
+      const doneAd = activeAd;
+      closeRunner(); saveLocal();
+      if (db) {
+        try {
+          await setDoc(doc(db, "users", uid), {
+            balance: Number(st.balance), earned: Number(st.earned),
+            day: st.day, todayDoneCount: st.doneIds.length,
+            lastActiveAt: Date.now(), updatedAt: Date.now()
+          }, { merge: true });
+          await addDoc(collection(db, "ad_impressions"), {
+            userId: uid, adminOwner: doneAd.owner || "A", adTitle: doneAd.title,
+            reward: doneAd.reward, adminShare: Number(cfg.adminAdShare || 0.5), createdAt: Date.now()
+          });
+        } catch (_) {}
+      }
     }
 
     function openBonusLink(key) {
-      const item = BONUS_ITEMS[key];
-      if (!item) return;
-      st.bonusesOpened[key] = true;
-      saveLocal();
+      const item = BONUS_ITEMS[key]; if (!item) return;
+      st.bonusesOpened[key] = true; saveLocal();
       if (key === "tg" && tg?.openTelegramLink) tg.openTelegramLink(item.url);
-      else window.open(item.url, "_blank", "noopener,noreferrer");
+      else openExternalUrl(item.url);
     }
 
     async function claimBonus(key) {
-      const item = BONUS_ITEMS[key];
-      if (!item) return;
+      const item = BONUS_ITEMS[key]; if (!item) return;
       if (st.bonusesClaimed[key]) return alert("এই বোনাসটি আগেই ক্লেইম করা হয়েছে।");
       if (!st.bonusesOpened[key]) return alert("আগে জয়েন/ফলো বাটনে চাপুন, তারপর ক্লেইম করুন।");
-
       st.bonusesClaimed[key] = true;
       st.balance = +(Number(st.balance || 0) + item.reward).toFixed(2);
       st.earned = +(Number(st.earned || 0) + item.reward).toFixed(2);
       st.tx.unshift({ title: `${item.title} (+${item.reward.toFixed(2)} ৳)`, status: "BONUS" });
       saveLocal();
-      await syncUserToCloud();
       alert(`${item.title} থেকে ${item.reward} টাকা যোগ হয়েছে।`);
     }
 
     function openSupportTelegram() {
       const url = `https://t.me/${SUPPORT_TG_USERNAME}`;
-      if (tg?.openTelegramLink) tg.openTelegramLink(url);
-      else window.open(url, "_blank", "noopener,noreferrer");
+      if (tg?.openTelegramLink) tg.openTelegramLink(url); else openExternalUrl(url);
     }
 
     function go(t) {
@@ -471,130 +427,24 @@
       });
     }
 
-    function nextUrl() {
-      const mode = cfg.adminSplitMode || "50_50";
-      const aLink = (cfg.adminALink || "").trim();
-      const bLink = (cfg.adminBLink || "").trim();
-      let owner = "A";
-      let url = "";
-
-      if (aLink || bLink) {
-        if (mode === "B_only") { owner = "B"; url = bLink || aLink; }
-        else if (mode === "50_50") {
-          if (st.turn % 2 === 1 && bLink) { owner = "B"; url = bLink; }
-          else { owner = "A"; url = aLink || bLink; }
-        } else { owner = "A"; url = aLink || bLink; }
-        st.turn++;
-        return { owner, url };
-      }
-
-      const a = st.turn % 2 === 0 ? cfg.poolA : cfg.poolB;
-      const b = st.turn % 2 === 0 ? cfg.poolB : cfg.poolA;
-      owner = st.turn % 2 === 0 ? "A" : "B";
-      st.turn++;
-      const pool = a.length ? a : b;
-      url = pool.length ? pool[st.turn % pool.length] : "";
-      return { owner, url };
-    }
-
-    function openAdBox(id, title, sec, reward) {
-      if (st.todayDone >= cfg.dailyTaskLimit || st.doneIds.includes(id)) return;
-      const rot = nextUrl();
-      activeAd = { id, title, sec: Number(sec || 20), reward: Number(reward || 1), owner: rot.owner, url: rot.url };
-      cdLeft = activeAd.sec;
-      document.getElementById("adMTitle").textContent = activeAd.title;
-      document.getElementById("cdStatus").textContent = `রিওয়ার্ড: +${activeAd.reward.toFixed(2)} ৳`;
-      document.getElementById("cdNum").textContent = `${cdLeft}s`;
-
-      const frame = document.getElementById("adIframe");
-      if (activeAd.url) frame.src = activeAd.url;
-      else frame.srcdoc = `<div style="font-family:system-ui;text-align:center;padding:24px;color:#c2410c;"><h3>AdsPulse Sponsor Box</h3><p>অ্যাড লিংক সেট করা নেই। টাইমার শেষ হলে Claim করুন।</p></div>`;
-
-      const btn = document.getElementById("cdClaimBtn");
-      btn.disabled = true; btn.textContent = "অপেক্ষা করুন...";
-      document.getElementById("adModal").classList.add("open");
-      clearInterval(cdTimer);
-      cdTimer = setInterval(() => {
-        cdLeft--;
-        document.getElementById("cdNum").textContent = `${Math.max(0, cdLeft)}s`;
-        if (cdLeft <= 0) { clearInterval(cdTimer); btn.disabled = false; btn.textContent = "Claim করুন"; }
-      }, 1000);
-    }
-
-    function openCurrentAdLink() {
-      if (activeAd?.url) window.open(activeAd.url, "_blank", "noopener,noreferrer");
-    }
-    function closeAdModal() {
-      clearInterval(cdTimer);
-      document.getElementById("adIframe").removeAttribute("src");
-      document.getElementById("adIframe").removeAttribute("srcdoc");
-      document.getElementById("adModal").classList.remove("open");
-    }
-
-    async function claimAdBox() {
-      if (!activeAd || cdLeft > 0) return;
-      st.doneIds.push(activeAd.id);
-      st.todayDone++;
-      st.adsCount++;
-      st.balance = +(st.balance + activeAd.reward).toFixed(2);
-      st.earned = +(st.earned + activeAd.reward).toFixed(2);
-      st.tx.unshift({ title: `${activeAd.title} (+${activeAd.reward.toFixed(2)} ৳)`, status: "COMPLETED" });
-      const doneAd = activeAd;
-      closeAdModal();
-      saveLocal();
-      await syncUserToCloud();
-      if (db) {
-        try {
-          await addDoc(collection(db, "ad_impressions"), {
-            userId: uid,
-            adminOwner: doneAd.owner || "A",
-            adTitle: doneAd.title,
-            reward: doneAd.reward,
-            adminShare: Number(cfg.adminAdShare || 0.5),
-            createdAt: Date.now()
-          });
-        } catch (_) {}
-      }
-    }
-
     async function submitWithdraw() {
       const minReq = getActiveMinWithdraw();
-      if (Number(st.referrals || 0) < Number(cfg.minRefs || 0)) {
-        return alert(`উইথড্র করতে কমপক্ষে ${cfg.minRefs} জন রেফারেল লাগবে।`);
-      }
+      if (Number(st.referrals || 0) < Number(cfg.minRefs || 0)) return alert(`উইথড্র করতে কমপক্ষে ${cfg.minRefs} জন রেফারেল লাগবে।`);
       const amt = Number(document.getElementById("wAmt").value);
       const acc = document.getElementById("wAcc").value.trim();
-      if (!acc || Number.isNaN(amt) || amt < minReq || amt > st.balance) {
-        return alert(`সঠিক নম্বর, মিনিমাম ${minReq} টাকা এবং ব্যালেন্স চেক করুন।`);
-      }
+      if (!acc || Number.isNaN(amt) || amt < minReq || amt > st.balance) return alert(`সঠিক নম্বর, মিনিমাম ${minReq} টাকা এবং ব্যালেন্স চেক করুন।`);
       st.balance = +(st.balance - amt).toFixed(2);
       st.withdrawCount++;
-      const localItem = {
-        id: "local_" + Date.now(),
-        userId: uid,
-        method: pay.method,
-        wallet: acc,
-        amount: amt,
-        status: "pending",
-        createdAt: Date.now()
-      };
-      st.withdrawRecords.unshift(localItem);
+      st.withdrawRecords.unshift({ id: "local_" + Date.now(), userId: uid, method: pay.method, wallet: acc, amount: amt, status: "pending", createdAt: Date.now() });
       st.tx.unshift({ title: `${pay.method} • ${acc} • ${amt} ৳`, status: "PENDING" });
       document.getElementById("wAmt").value = ""; document.getElementById("wAcc").value = "";
       saveLocal();
       if (db) {
         try {
           await addDoc(collection(db, "withdraws"), {
-            userId: uid,
-            userName: u.first_name || "Telegram User",
-            method: pay.method,
-            wallet: acc,
-            amount: amt,
-            minWithdrawAtRequest: minReq,
-            status: "pending",
-            createdAt: Date.now()
+            userId: uid, userName: u.first_name || "Telegram User", method: pay.method, wallet: acc,
+            amount: amt, status: "pending", createdAt: Date.now()
           });
-          await syncUserToCloud();
         } catch (_) {}
       }
       alert("উইথড্র রিকোয়েস্ট জমা হয়েছে।");
@@ -606,14 +456,8 @@
       else { navigator.clipboard?.writeText(link); alert("রেফারেল লিংক কপি হয়েছে।"); }
     }
 
-    function showNotice() {
-      document.getElementById("nTitle").textContent = cfg.noticeTitle;
-      document.getElementById("nBody").textContent = cfg.noticeText;
-      document.getElementById("noticeModal").classList.add("open");
-    }
-    function closeNotice() {
-      document.getElementById("noticeModal").classList.remove("open");
-    }
+    const showNotice = () => { document.getElementById("nTitle").textContent = cfg.noticeTitle; document.getElementById("nBody").textContent = cfg.noticeText; document.getElementById("noticeModal").classList.add("open"); };
+    const closeNotice = () => document.getElementById("noticeModal").classList.remove("open");
 
     function openInfoModal(type) {
       const t = document.getElementById("iTitle"), b = document.getElementById("iBody");
@@ -638,33 +482,24 @@
       const list = Array.isArray(st.withdrawRecords) ? st.withdrawRecords : [];
       document.getElementById("wdHistCnt").textContent = `${list.length}টি`;
       const box = document.getElementById("wdHistoryCards");
-      if (!list.length) {
-        box.innerHTML = `<div class="card-3d wd-hist-card"><div class="wd-sub">এখনো কোনো উইথড্র হিস্ট্রি নেই।</div></div>`;
-        return;
-      }
+      if (!list.length) { box.innerHTML = `<div class="card-3d wd-hist-card"><div class="wd-sub">এখনো কোনো উইথড্র হিস্ট্রি নেই।</div></div>`; return; }
       box.innerHTML = list.map((w) => {
         const stInfo = statusLabelBn(w.status);
-        return `
-          <div class="card-3d wd-hist-card">
-            <div>
-              <div class="wd-meta">${w.method || "WALLET"} • ${Number(w.amount || 0).toFixed(2)} টাকা</div>
-              <div class="wd-sub">নম্বর: ${w.wallet || "-"} • ID: ${w.userId || uid}</div>
-            </div>
-            <span class="${stInfo.cls}">${stInfo.text}</span>
-          </div>`;
+        return `<div class="card-3d wd-hist-card"><div><div class="wd-meta">${w.method || "WALLET"} • ${Number(w.amount || 0).toFixed(2)} টাকা</div><div class="wd-sub">নম্বর: ${w.wallet || "-"} • ID: ${w.userId || uid}</div></div><span class="${stInfo.cls}">${stInfo.text}</span></div>`;
       }).join("");
     }
 
     function render() {
+      if (st.day !== getDayKey()) { st.day = getDayKey(); st.doneIds = []; }
       document.getElementById("topUid").textContent = u.id ? `TG ID: ${u.id}` : `TG ID: ${uid}`;
       document.getElementById("pName").textContent = u.first_name || "Telegram User";
       document.getElementById("pUid").textContent = u.id ? `Telegram ID: ${u.id}` : `Telegram ID: ${uid}`;
 
-      const lim = Number(cfg.dailyTaskLimit || 50);
+      const tasks = Array.isArray(cfg.tasks) ? cfg.tasks : [];
+      const total = tasks.length;
+      const doneCount = tasks.filter(t => st.doneIds.includes(t.id)).length;
       const minReq = getActiveMinWithdraw();
-      const locked = st.todayDone >= lim;
       const days = Math.max(1, Math.floor((Date.now() - Number(st.joinedAt || Date.now())) / 86400000) + 1);
-
       refreshMethodLabels(minReq);
 
       document.getElementById("hBal").textContent = `${st.balance.toFixed(2)} টাকা`;
@@ -677,67 +512,53 @@
       document.getElementById("pWdCount").textContent = `${st.withdrawCount || 0} বার`;
       document.getElementById("pDays").textContent = `${days} দিন`;
 
-      document.getElementById("hLim").textContent = `${st.todayDone} / ${lim}`;
-      document.getElementById("s0Num").textContent = `${st.todayDone}/${lim}`;
-      document.getElementById("s0Sub").textContent = locked ? "আজকের কোটা শেষ" : "টাস্কে যান";
+      document.getElementById("hLim").textContent = `${doneCount} / ${total}`;
+      document.getElementById("s0Num").textContent = `${doneCount}/${total}`;
+      document.getElementById("s0Sub").textContent = total && doneCount >= total ? "আজকের কোটা শেষ" : "টাস্কে যান";
       document.getElementById("s1Sub").textContent = `${st.adsCount}টি সম্পন্ন`;
       document.getElementById("wCond").textContent = `শর্ত: কমপক্ষে ${cfg.minRefs} জন রেফারেল (বর্তমান: ${st.referrals}/${cfg.minRefs})`;
       document.getElementById("wAmt").placeholder = `অ্যামাউন্ট (মিনিমাম ${minReq} টাকা)`;
-      document.getElementById("taskCnt").textContent = `${st.todayDone} / ${lim}`;
+      document.getElementById("taskCnt").textContent = `${doneCount} / ${total}`;
 
       ["tg", "fb", "tt"].forEach((k) => {
-        const btn = document.getElementById(`btn-bonus-${k}`);
-        const card = document.getElementById(`card-bonus-${k}`);
-        const claimed = Boolean(st.bonusesClaimed[k]);
-        if (btn) {
-          btn.disabled = claimed;
-          btn.textContent = claimed ? "ক্লেইমড" : "ক্লেইম";
-        }
+        const btn = document.getElementById(`btn-bonus-${k}`), card = document.getElementById(`card-bonus-${k}`), claimed = Boolean(st.bonusesClaimed[k]);
+        if (btn) { btn.disabled = claimed; btn.textContent = claimed ? "ক্লেইমড" : "ক্লেইম"; }
         if (card) card.classList.toggle("pulse-bonus", !claimed);
       });
 
       renderWithdrawHistory();
 
-      const list = cfg.ads.length ? cfg.ads : [{ title: "ডেইলি অ্যাড", sec: 20, reward: 1 }];
-      let html = "";
-      for (let i = 0; i < lim; i++) {
-        const ad = list[i % list.length];
-        const id = `ad_${i + 1}`;
+      document.getElementById("taskList").innerHTML = tasks.map((t, idx) => {
+        const id = t.id || `t_${idx}`;
         const done = st.doneIds.includes(id);
-        const title = ad.title || "ডেইলি অ্যাড";
-        html += `
+        const title = t.title || "স্পন্সর অ্যাড";
+        const sec = Number(t.sec || 20);
+        const reward = Number(t.reward || 1);
+        return `
           <div class="card-3d task-row">
             <div class="t-left">
               <div class="t-vid">▶</div>
               <div>
                 <div class="t-title">${title}</div>
-                <div class="t-sub">সময়: ${ad.sec || 20}s • বক্স টাইমার</div>
-                <div class="t-rew">+${Number(ad.reward || 1).toFixed(2)} টাকা</div>
+                <div class="t-sub">সময়: ${sec}s • ফুল-স্ক্রিন</div>
+                <div class="t-rew">+${reward.toFixed(2)} টাকা</div>
               </div>
             </div>
-            <button class="btn-go" ${done || locked ? "disabled" : ""} onclick="openAdBox('${id}','${title.replace(/'/g, "")}',${ad.sec || 20},${ad.reward || 1})">${done ? "সম্পন্ন" : (locked ? "লকড" : "দেখুন")}</button>
+            <button class="btn-go" ${done ? "disabled" : ""} onclick="startAdRunner('${id}','${title.replace(/'/g,"")}',${sec},${reward})">${done ? "সম্পন্ন" : "দেখুন"}</button>
           </div>`;
-      }
-      document.getElementById("taskList").innerHTML = html;
+      }).join("") || `<div class="card-3d doc-card">বর্তমানে কোনো অ্যাড নেই (0 / 0)।</div>`;
     }
 
-    Object.assign(window, {
-      go, openAdBox, openCurrentAdLink, closeAdModal, claimAdBox,
-      syncMethodSelect, submitWithdraw, shareRef, showNotice, closeNotice,
-      openInfoModal, openSupportTelegram, openBonusLink, claimBonus
-    });
-
-    render();
-    showNotice();
+    Object.assign(window, { go, startAdRunner, reopenAdUrl, closeRunner, claimRunnerAd, syncMethodSelect, submitWithdraw, shareRef, showNotice, closeNotice, openInfoModal, openSupportTelegram, openBonusLink, claimBonus });
+    render(); showNotice();
 
     if (window.ADSPULSE_FIREBASE_CONFIG?.apiKey) {
-      const app = initializeApp(window.ADSPULSE_FIREBASE_CONFIG);
-      db = getFirestore(app);
+      db = getFirestore(initializeApp(window.ADSPULSE_FIREBASE_CONFIG));
+      setDoc(doc(db, "users", uid), { lastActiveAt: Date.now(), updatedAt: Date.now() }, { merge: true }).catch(() => {});
 
       onSnapshot(doc(db, "config", "main"), (snap) => {
         if (!snap.exists()) return;
         const d = snap.data();
-        if (d.dailyQuota !== undefined) cfg.dailyTaskLimit = Number(d.dailyQuota);
         if (d.referralLimit !== undefined) cfg.minRefs = Number(d.referralLimit);
         if (d.minWithdraw !== undefined && d.minWithdraw !== "") cfg.minWithdraw = Number(d.minWithdraw);
         if (d.adminAdShare !== undefined) cfg.adminAdShare = Number(d.adminAdShare);
@@ -745,8 +566,8 @@
         if (d.adminALink !== undefined) cfg.adminALink = String(d.adminALink);
         if (d.adminBLink !== undefined) cfg.adminBLink = String(d.adminBLink);
         if (d.adminSplitMode) cfg.adminSplitMode = String(d.adminSplitMode);
-        if (Array.isArray(d.ads) && d.ads.length) cfg.ads = d.ads;
-        localStorage.setItem("adspulse_cfg_or_v4", JSON.stringify(cfg));
+        cfg.tasks = Array.isArray(d.tasks) ? d.tasks : [];
+        localStorage.setItem("adspulse_cfg_v7", JSON.stringify(cfg));
         render();
       });
 
@@ -756,28 +577,20 @@
         if (typeof d.balance === "number") st.balance = +d.balance.toFixed(2);
         if (typeof d.earned === "number") st.earned = +d.earned.toFixed(2);
         if (typeof d.referrals === "number") st.referrals = Number(d.referrals);
-        if (d.bonusesClaimed && typeof d.bonusesClaimed === "object") {
-          st.bonusesClaimed = Object.assign(st.bonusesClaimed, d.bonusesClaimed);
-        }
+        if (d.bonusesClaimed && typeof d.bonusesClaimed === "object") st.bonusesClaimed = Object.assign(st.bonusesClaimed, d.bonusesClaimed);
         saveLocal();
       });
 
       onSnapshot(query(collection(db, "withdraws"), where("userId", "==", uid)), (snap) => {
         if (snap.empty) return;
-        const records = [];
-        const cloudTx = [];
+        const records = [], cloudTx = [];
         snap.forEach((docSnap) => {
           const w = docSnap.data();
           records.push({ id: docSnap.id, ...w });
-          cloudTx.push({
-            title: `${w.method || "WALLET"} • ${w.wallet || "-"} • ${w.amount || 0} ৳`,
-            status: String(w.status || "pending").toUpperCase()
-          });
+          cloudTx.push({ title: `${w.method || "WALLET"} • ${w.wallet || "-"} • ${w.amount || 0} ৳`, status: String(w.status || "pending").toUpperCase() });
         });
         records.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-        st.withdrawRecords = records;
-        st.tx = cloudTx;
-        st.withdrawCount = records.length;
+        st.withdrawRecords = records; st.tx = cloudTx; st.withdrawCount = records.length;
         saveLocal();
       });
     }
