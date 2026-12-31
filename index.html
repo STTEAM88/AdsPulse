@@ -3,303 +3,307 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NetCard 3D</title>
+  <title>Malti Twists JA</title>
   <style>
     :root {
-      --p1: #6d28d9;
-      --p2: #3b0764;
-      --bg: #f3f0ff;
+      --p: #5b21b6;
+      --bg: #eef2f7;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
-      --line: #e9d5ff;
-      --green: #16a34a;
+      --dark: #2f353d;
+      --line: #e2e8f0;
+      --green: #0d9488;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; background: radial-gradient(circle at top, #ede9fe 0%, var(--bg) 55%); color: var(--text); padding-bottom: 88px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 98px; }
 
     .topbar {
       position: sticky; top: 0; z-index: 20;
-      background: rgba(255,255,255,0.88); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
-      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+      background: #fff; border-bottom: 1px solid var(--line);
+      padding: 13px 16px; font-weight: 800; font-size: 16px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 16px; }
-    .logo-3d {
-      width: 34px; height: 34px; border-radius: 12px;
-      background: linear-gradient(145deg, #8b5cf6, #4c1d95);
-      color: #fff; display: grid; place-items: center;
-      box-shadow: 0 6px 14px rgba(76,29,149,0.28), inset 0 1px 1px rgba(255,255,255,0.5);
-    }
-    .icon-btn {
-      width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--line);
-      background: #fff; color: var(--p1); display: grid; place-items: center; cursor: pointer;
-    }
+    .wrap { max-width: 460px; margin: 0 auto; padding: 12px; }
 
-    .wrap { max-width: 480px; margin: 0 auto; padding: 14px; perspective: 900px; }
+    /* Purple Header Balance Card */
+    .hero-wrap {
+      background: linear-gradient(180deg, #6d28d9 0%, #5b21b6 58%, var(--bg) 58%);
+      border-radius: 22px; padding: 14px 12px 4px;
+    }
+    .user-strip { display: flex; justify-content: space-between; align-items: center; color: #fff; margin-bottom: 12px; }
+    .u-left { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.16); padding: 6px 12px 6px 6px; border-radius: 999px; }
+    .av { width: 32px; height: 32px; border-radius: 50%; background: #0f172a; color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 12px; }
+    .sup-circle { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.18); color: #fff; display: grid; place-items: center; border: 0; cursor: pointer; font-weight: 800; }
 
-    /* 3D Motion Cards */
-    .card-3d-wrap { transform-style: preserve-3d; transition: transform 0.25s ease; }
-    .card-3d-wrap:active { transform: rotateX(6deg) rotateY(-4deg) scale(0.985); }
+    .bal-card {
+      background: var(--card); border-radius: 20px; padding: 18px 16px;
+      box-shadow: 0 8px 20px rgba(15,23,42,0.06); text-align: center;
+    }
+    .bal-lbl { font-size: 11px; font-weight: 800; letter-spacing: 0.8px; color: var(--muted); }
+    .bal-num { font-size: 32px; font-weight: 900; margin: 6px 0 14px; }
+    .bal-stats { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #f1f5f9; padding-top: 12px; }
+    .bal-stats b { font-size: 18px; display: block; }
+    .bal-stats span { font-size: 12px; color: var(--muted); }
 
-    .hero-banner {
-      position: relative; overflow: hidden; border-radius: 24px; padding: 20px; color: #fff;
-      background: linear-gradient(135deg, #1e1b4b 0%, #5b21b6 55%, #059669 135%);
-      box-shadow: 0 18px 34px rgba(59,7,100,0.24);
-    }
-    .hero-banner::after {
-      content: ""; position: absolute; inset: -40% -60%;
-      background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.24) 50%, transparent 65%);
-      animation: sheen 4.2s infinite;
-      pointer-events: none;
-    }
-    @keyframes sheen {
-      0% { transform: translateX(-45%) rotate(8deg); }
-      100% { transform: translateX(45%) rotate(8deg); }
-    }
-    .hero-banner h2 { margin: 0 0 6px; font-size: 20px; font-weight: 900; position: relative; z-index: 1; }
-    .hero-banner p { margin: 0; font-size: 12px; opacity: 0.9; position: relative; z-index: 1; }
+    .sec-title { font-weight: 800; font-size: 15px; margin: 16px 2px 10px; display: flex; align-items: center; gap: 8px; }
 
-    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
-    .kpi-card {
-      background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px;
-      box-shadow: 0 12px 24px rgba(76,29,149,0.08), inset 0 1px 0 #fff;
+    /* Daily Ads Cards */
+    .ad-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .ad-slot {
+      background: var(--card); border-radius: 18px; padding: 18px 12px; text-align: center;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.04); cursor: pointer; border: 1px solid #f1f5f9;
     }
-    .kpi-lbl { font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: 0.5px; }
-    .kpi-val { font-size: 22px; font-weight: 900; margin-top: 4px; }
+    .ad-slot.locked { opacity: 0.55; cursor: not-allowed; }
+    .tri { width: 0; height: 0; border-left: 18px solid #7c3aed; border-top: 11px solid transparent; border-bottom: 11px solid transparent; margin: 0 auto 10px; opacity: 0.75; }
+    .ad-slot b { display: block; font-size: 14px; }
+    .ad-slot small { display: block; color: var(--muted); margin-top: 4px; font-weight: 700; }
 
-    .sec-head { display: flex; justify-content: space-between; align-items: center; margin: 18px 2px 10px; }
-    .sec-head h3 { margin: 0; font-size: 15px; font-weight: 900; }
-    .sec-head span { font-size: 12px; color: var(--muted); font-weight: 700; }
+    /* Serial Task Rows */
+    .task-list { display: flex; flex-direction: column; gap: 10px; }
+    .task-row {
+      background: var(--card); border-radius: 16px; padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 3px 10px rgba(15,23,42,0.04);
+    }
+    .t-left { display: flex; align-items: center; gap: 12px; }
+    .t-ico { width: 40px; height: 40px; border-radius: 50%; background: #e0f2fe; color: #0284c7; display: grid; place-items: center; font-weight: 900; flex-shrink: 0; }
+    .t-title { font-weight: 700; font-size: 14px; line-height: 1.25; }
+    .t-rew { color: #0284c7; font-weight: 800; font-size: 12px; margin-top: 2px; }
+    .start-btn {
+      background: var(--dark); color: #fff; border: 0; border-radius: 10px;
+      padding: 8px 16px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .start-btn:disabled { background: #94a3b8; cursor: not-allowed; }
 
-    .ads-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .ad-tile {
-      position: relative; overflow: hidden;
-      background: linear-gradient(160deg, #ffffff 0%, #f5f3ff 100%);
-      border: 1px solid var(--line); border-radius: 22px; padding: 14px; cursor: pointer;
-      box-shadow: 0 12px 22px rgba(76,29,149,0.1);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    /* Forms & Cards */
+    .card-box {
+      background: var(--card); border-radius: 18px; padding: 16px;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.04); margin-bottom: 12px;
     }
-    .ad-tile:active { transform: rotateX(8deg) scale(0.97); }
-    .ad-tile.locked { opacity: 0.55; cursor: not-allowed; }
-    .ad-pill { display: inline-block; font-size: 10px; font-weight: 900; color: var(--p1); background: #ede9fe; padding: 4px 8px; border-radius: 999px; }
-    .ad-play {
-      margin: 12px 0; height: 54px; border-radius: 16px; color: #fff; font-weight: 900; font-size: 14px;
-      background: linear-gradient(145deg, #7c3aed, #4c1d95);
-      box-shadow: 0 8px 18px rgba(76,29,149,0.28), inset 0 1px 1px rgba(255,255,255,0.35);
-      display: flex; align-items: center; justify-content: center; gap: 8px;
+    .req-alert {
+      background: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
+      border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700; margin-bottom: 12px;
     }
-    .ad-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; }
-    .ok { color: var(--green); }
+    .req-ok {
+      background: #dcfce7; border: 1px solid #16a34a; color: #166534;
+      border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700; margin-bottom: 12px;
+    }
+    select, input {
+      width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--line);
+      background: #f8fafc; font-size: 14px; margin-bottom: 10px;
+    }
+    .dark-btn {
+      width: 100%; background: var(--dark); color: #fff; border: 0; border-radius: 12px;
+      padding: 13px; font-weight: 800; font-size: 14px; cursor: pointer;
+    }
+    .tx-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+    .tx-row:last-child { border-bottom: 0; }
+    .pill-ok { background: #ccfbf1; color: var(--green); font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 999px; }
+    .pill-p { background: #fef3c7; color: #b45309; font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 999px; }
 
-    .panel {
-      background: var(--card); border: 1px solid var(--line); border-radius: 22px;
-      padding: 16px; box-shadow: 0 12px 24px rgba(76,29,149,0.08); margin-top: 12px;
-    }
-    .methods { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 12px; }
-    .m-btn {
-      border: 2px solid var(--line); border-radius: 16px; padding: 13px; text-align: center;
-      font-weight: 900; background: #faf5ff; cursor: pointer;
-    }
-    .m-btn.active { border-color: var(--p1); background: #ede9fe; color: var(--p2); }
-    .amts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
-    .a-btn { border: 1px solid var(--line); border-radius: 14px; padding: 10px; background: #fff; font-weight: 900; cursor: pointer; }
-    .a-btn.active { background: var(--p1); color: #fff; border-color: var(--p1); }
-    input { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: #faf5ff; font-size: 14px; margin: 8px 0 12px; }
-    .cta {
-      width: 100%; border: 0; border-radius: 16px; padding: 13px; color: #fff; font-weight: 900; font-size: 14px; cursor: pointer;
-      background: linear-gradient(145deg, #7c3aed, #4c1d95); box-shadow: 0 8px 18px rgba(76,29,149,0.25);
-    }
+    .share-row { display: flex; gap: 8px; }
+    .share-btn { flex: 1; background: #0284c7; color: #fff; border: 0; border-radius: 10px; padding: 11px; font-weight: 800; cursor: pointer; }
+    .copy-btn { width: 46px; background: var(--dark); color: #fff; border: 0; border-radius: 10px; font-weight: 800; cursor: pointer; }
 
-    .profile-top { display: flex; align-items: center; gap: 14px; }
-    .avatar {
-      width: 60px; height: 60px; border-radius: 50%; color: #fff; font-weight: 900; font-size: 20px;
-      background: linear-gradient(145deg, #1e1b4b, #6d28d9); display: grid; place-items: center;
-      box-shadow: 0 10px 20px rgba(76,29,149,0.25);
+    /* Floating Dark Pill Nav (4 Tabs) */
+    .dock-wrap { position: fixed; bottom: 14px; left: 0; right: 0; display: flex; justify-content: center; z-index: 30; padding: 0 14px; }
+    .dock {
+      width: 100%; max-width: 420px; background: var(--dark); border-radius: 24px;
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 6px;
+      box-shadow: 0 12px 26px rgba(15,23,42,0.28);
     }
-    .dark-wallet {
-      margin-top: 14px; border-radius: 24px; padding: 18px; color: #fff;
-      background: linear-gradient(145deg, #1e1b4b, #4c1d95);
-      box-shadow: 0 16px 30px rgba(30,27,75,0.28);
+    .dock button {
+      background: none; border: 0; color: #cbd5e1; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: 700; padding: 4px;
     }
-    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.16); }
+    .dock button.active { color: #fff; }
+    .dock svg { width: 20px; height: 20px; }
 
-    .list-row {
-      background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 15px;
-      box-shadow: 0 8px 18px rgba(76,29,149,0.06); display: flex; justify-content: space-between; align-items: center;
-      margin-top: 10px; font-weight: 800; cursor: pointer;
-    }
-
-    .nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      background: rgba(255,255,255,0.95); backdrop-filter: blur(12px); border-top: 1px solid var(--line);
-      display: grid; grid-template-columns: repeat(5, 1fr); padding: 7px 4px 10px;
-    }
-    .nav button { background: none; border: 0; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: 800; }
-    .nav button svg { width: 20px; height: 20px; }
-    .nav button.active { color: var(--p1); }
-
-    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.72); display: none; place-items: center; padding: 16px; z-index: 50; }
+    /* Modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.68); display: none; place-items: center; padding: 16px; z-index: 50; }
     .modal-bg.open { display: grid; }
-    .modal { background: #fff; border-radius: 24px; padding: 22px; width: 100%; max-width: 360px; text-align: center; }
-    .timer { font-size: 42px; font-weight: 900; color: var(--p1); margin: 12px 0; }
-    .log-item { padding: 8px 0; border-bottom: 1px solid #f3e8ff; font-size: 12px; display: flex; justify-content: space-between; }
+    .modal { background: #fff; border-radius: 20px; padding: 20px; width: 100%; max-width: 340px; text-align: center; }
+    .timer { font-size: 40px; font-weight: 900; color: var(--p); margin: 10px 0; }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="brand"><div class="logo-3d">N</div><span id="appName">NetCard</span></div>
-    <button class="icon-btn" onclick="go('support')" title="Support">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg>
-    </button>
-  </div>
+  <div class="topbar" id="topName">Malti Twists JA</div>
 
   <div class="wrap">
-    <!-- HOME -->
-    <div id="sec-home">
-      <div class="card-3d-wrap">
-        <div class="hero-banner">
-          <h2>কাজ করুন, নির্ধারিত পেমেন্ট নিন</h2>
-          <p>৩ডি কার্ডে ট্যাপ করে অ্যাড দেখুন — আজকের লিমিট শেষ হলে অটো লক</p>
+    <!-- 1. HOME -->
+    <div id="tab-home">
+      <div class="hero-wrap">
+        <div class="user-strip">
+          <div class="u-left">
+            <div class="av">U</div>
+            <div>
+              <div style="font-weight:800;font-size:13px;">User</div>
+              <div style="font-size:10px;opacity:0.85;">ID: 00000000</div>
+            </div>
+          </div>
+          <button class="sup-circle" onclick="go('profile')">?</button>
+        </div>
+        <div class="bal-card">
+          <div class="bal-lbl">TOTAL BALANCE</div>
+          <div class="bal-num" id="hBal">0.00 ৳</div>
+          <div class="bal-stats">
+            <div><b id="hEarn">0.00</b><span>Earned</span></div>
+            <div><b id="hRef">0</b><span>Referrals</span></div>
+          </div>
         </div>
       </div>
 
-      <div class="kpi-grid">
-        <div class="kpi-card card-3d-wrap" onclick="go('wallet')">
-          <div class="kpi-lbl">AVAILABLE BALANCE</div>
-          <div class="kpi-val" id="balHome">৳0.00</div>
-        </div>
-        <div class="kpi-card card-3d-wrap">
-          <div class="kpi-lbl">TODAY EARNED</div>
-          <div class="kpi-val ok" id="todayEarn">৳0.00</div>
-        </div>
-      </div>
+      <div class="sec-title">Daily Ads</div>
+      <div class="ad-slots" id="adSlots"></div>
 
-      <div class="sec-head"><h3>Daily Ad Cards</h3><span id="limitBadge">0/30</span></div>
-      <div class="ads-grid" id="homeAds"></div>
-
-      <div class="sec-head"><h3>Live Activity</h3><span>Local Log</span></div>
-      <div class="panel" id="liveLog"><div style="font-size:12px;color:var(--muted);">কাজ শুরু করলে এখানে আপডেট উঠবে।</div></div>
+      <div class="sec-title">Tasks</div>
+      <div class="task-list" id="homeTasks"></div>
     </div>
 
-    <!-- ADS -->
-    <div id="sec-ads" style="display:none;">
-      <div class="sec-head"><h3>Ad Section</h3><span id="adsLimit">0/30</span></div>
-      <div class="ads-grid" id="allAds"></div>
+    <!-- 2. TASK -->
+    <div id="tab-task" style="display:none;">
+      <div class="sec-title">All Serial Tasks</div>
+      <div class="task-list" id="allTasks"></div>
     </div>
 
-    <!-- WALLET -->
-    <div id="sec-wallet" style="display:none;">
-      <div class="panel">
-        <div class="kpi-lbl">AVAILABLE BALANCE</div>
-        <div class="kpi-val" style="font-size:28px;" id="balWallet">৳0.00</div>
-        <div class="sec-head"><h3>পেমেন্ট পদ্ধতি</h3></div>
-        <div class="methods" id="methodList"></div>
-        <div class="kpi-lbl">যে নম্বরে টাকা পাবেন</div>
-        <input id="wNum" placeholder="01XXXXXXXXX" />
-        <div class="kpi-lbl">উইথড্র অঙ্ক</div>
-        <div class="amts" id="amtList"></div>
-        <button class="cta" onclick="withdraw()">Withdraw Request</button>
+    <!-- 3. WITHDRAW -->
+    <div id="tab-withdraw" style="display:none;">
+      <div class="card-box">
+        <div id="refGate"></div>
+        <label style="font-size:12px;font-weight:800;color:var(--muted);">Payment Method</label>
+        <select id="wMethod">
+          <option value="bKash" data-min="100">Bkash (Min 100)</option>
+          <option value="Nagad" data-min="100">Nagad (Min 100)</option>
+          <option value="Recharge" data-min="200">Recharge (Min 200)</option>
+        </select>
+        <input id="wAcc" placeholder="Account Number" />
+        <input id="wAmt" type="number" placeholder="Amount" />
+        <button class="dark-btn" onclick="submitWithdraw()">Request Withdraw</button>
       </div>
-      <div class="panel">
-        <div class="sec-head" style="margin-top:0;"><h3>History</h3></div>
-        <div id="wHist" style="font-size:12px;color:var(--muted);">এখনো কোনো রিকোয়েস্ট নেই।</div>
+
+      <div class="card-box">
+        <div class="sec-title" style="margin-top:0;">Last Transactions</div>
+        <div id="txList"><div style="font-size:13px;color:var(--muted);">এখনো কোনো ট্রানজ্যাকশন নেই।</div></div>
       </div>
     </div>
 
-    <!-- SUPPORT -->
-    <div id="sec-support" style="display:none;">
-      <div class="list-row" onclick="alert('Channel লিংক সেট করুন')"><span>Join Channel</span><span>›</span></div>
-      <div class="list-row" onclick="alert('Support Group লিংক সেট করুন')"><span>Support Group</span><span>›</span></div>
-      <div class="list-row" onclick="alert('Live Chat লিংক সেট করুন')"><span>Live Chat</span><span>›</span></div>
-    </div>
-
-    <!-- PROFILE -->
-    <div id="sec-profile" style="display:none;">
-      <div class="panel profile-top">
-        <div class="avatar">U</div>
-        <div>
-          <div style="font-weight:900;font-size:18px;">Guest User</div>
-          <div style="font-size:12px;color:var(--muted);">@telegram_user • UID: 00000000</div>
+    <!-- 4. PROFILE -->
+    <div id="tab-profile" style="display:none;">
+      <div class="hero-wrap">
+        <div class="bal-card">
+          <div class="bal-lbl">TOTAL BALANCE</div>
+          <div class="bal-num" id="pBal">0.00 ৳</div>
+          <div class="bal-stats">
+            <div><b id="pEarn">0.00</b><span>Earned</span></div>
+            <div><b id="pRef">0</b><span>Referrals</span></div>
+          </div>
         </div>
       </div>
-      <div class="dark-wallet card-3d-wrap">
-        <div style="font-size:11px;opacity:0.8;font-weight:800;">AVAILABLE BALANCE</div>
-        <div style="font-size:32px;font-weight:900;margin-top:4px;" id="balProf">৳0.00</div>
-        <div class="split">
-          <div><div style="font-size:11px;opacity:0.75;">TOTAL INCOME</div><b id="incProf">৳0.00</b></div>
-          <div><div style="font-size:11px;opacity:0.75;">TOTAL WITHDRAW</div><b id="outProf">৳0.00</b></div>
+
+      <div class="card-box" style="margin-top:12px;">
+        <div class="sec-title" style="margin-top:0;">Invite</div>
+        <input id="refInput" readonly />
+        <div class="share-row">
+          <button class="share-btn" onclick="shareRef()">Share</button>
+          <button class="copy-btn" onclick="copyRef()">❐</button>
         </div>
       </div>
-      <div class="kpi-grid">
-        <div class="kpi-card"><div class="kpi-lbl">STATUS</div><b class="ok">Active</b></div>
-        <div class="kpi-card"><div class="kpi-lbl">SECURITY</div><b style="color:var(--p1);">Verified</b></div>
+
+      <div class="card-box">
+        <div class="tx-row"><span>Withdraw Requirement</span><b id="pReq">0 / 5 Referrals</b></div>
+        <div class="tx-row"><span>Support Channel</span><span style="color:#0284c7;font-weight:800;">Open</span></div>
       </div>
     </div>
   </div>
 
-  <!-- Modal -->
+  <!-- Timer Modal -->
   <div class="modal-bg" id="modal">
     <div class="modal">
-      <div id="mTitle" style="font-weight:900;color:var(--muted);">CARD</div>
+      <div id="mTitle" style="font-weight:800;color:var(--muted);">Task</div>
       <div class="timer" id="mTimer">20s</div>
-      <button class="cta" id="mClaim" disabled onclick="claim()">Wait...</button>
-      <button class="cta" style="margin-top:8px;background:#e2e8f0;color:#0f172a;box-shadow:none;" onclick="closeModal()">বাতিল</button>
+      <button class="dark-btn" id="mClaim" disabled onclick="claim()">Wait...</button>
+      <button class="dark-btn" style="margin-top:8px;background:#e2e8f0;color:#0f172a;" onclick="closeModal()">Cancel</button>
     </div>
   </div>
 
-  <div class="nav">
-    <button class="active" id="t-home" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Home</button>
-    <button id="t-ads" onclick="go('ads')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>Ads</button>
-    <button id="t-wallet" onclick="go('wallet')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h2"/></svg>Wallet</button>
-    <button id="t-support" onclick="go('support')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Support</button>
-    <button id="t-profile" onclick="go('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</button>
+  <!-- 4-Tab Floating Dark Dock -->
+  <div class="dock-wrap">
+    <div class="dock">
+      <button class="active" id="d-home" onclick="go('home')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5L12 3z"/></svg>
+        Home
+      </button>
+      <button id="d-task" onclick="go('task')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>
+        Task
+      </button>
+      <button id="d-withdraw" onclick="go('withdraw')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h2"/></svg>
+        Withdraw
+      </button>
+      <button id="d-profile" onclick="go('profile')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        Profile
+      </button>
+    </div>
   </div>
 
   <script>
     const cfg = Object.assign({
-      appName: "NetCard", dailyLimit: 30,
-      methods: ["bKash", "Nagad"], amounts: [105, 205, 305, 505],
+      appName: "Malti Twists JA",
+      minRefs: 5,
+      dailySlotLimit: 1000,
       poolA: [], poolB: [],
-      cards: [
-        { id: 1, title: "Card 01", sec: 20, reward: 2 },
-        { id: 2, title: "Card 02", sec: 30, reward: 4 },
-        { id: 3, title: "Card 03", sec: 45, reward: 6 },
-        { id: 4, title: "Card 04", sec: 60, reward: 9 }
+      slots: [
+        { id: "s1", name: "Ad Slot 1", sec: 20, reward: 0.50, watched: 0 },
+        { id: "s2", name: "Ad Slot 2", sec: 30, reward: 0.75, watched: 0 }
+      ],
+      tasks: [
+        { id: 1, title: "ভিজিটের কাজ এক মিনিট", reward: 0.05, sec: 60, done: false },
+        { id: 2, title: "ভিজিটের কাজ এক মিনিট", reward: 0.05, sec: 60, done: false },
+        { id: 3, title: "ভিজিটের কাজ এক মিনিট", reward: 0.05, sec: 60, done: false },
+        { id: 4, title: "ভিজিটের কাজ এক মিনিট", reward: 0.05, sec: 60, done: false }
       ]
     }, JSON.parse(localStorage.getItem("netcard_cfg_v2") || "{}"));
 
     let st = Object.assign({
-      balance: 0, todayEarn: 0, income: 0, withdrawn: 0, todayAds: 0, turn: 0,
-      method: cfg.methods[0] || "bKash", amount: null, logs: [], reqs: []
-    }, JSON.parse(localStorage.getItem("netcard_3d_v2") || "{}"));
+      balance: 0, earned: 0, referrals: 0, turn: 0, tx: []
+    }, JSON.parse(localStorage.getItem("mt_clean_v1") || "{}"));
 
-    let cur = null, left = 0, iv = null;
-    const save = () => { localStorage.setItem("netcard_3d_v2", JSON.stringify(st)); render(); };
+    let pending = null, left = 0, iv = null;
+    const save = () => { localStorage.setItem("mt_clean_v1", JSON.stringify(st)); render(); };
 
-    function go(sec) {
-      ["home","ads","wallet","support","profile"].forEach(s => {
-        document.getElementById("sec-" + s).style.display = s === sec ? "block" : "none";
-        document.getElementById("t-" + s)?.classList.toggle("active", s === sec);
+    function go(tab) {
+      ["home","task","withdraw","profile"].forEach(t => {
+        document.getElementById("tab-" + t).style.display = t === tab ? "block" : "none";
+        document.getElementById("d-" + t)?.classList.toggle("active", t === tab);
       });
     }
 
-    function nextUrl() {
-      const p = st.turn % 2 === 0 ? cfg.poolA : cfg.poolB;
-      const a = st.turn % 2 === 0 ? cfg.poolB : cfg.poolA;
+    function nextLink() {
+      const a = st.turn % 2 === 0 ? cfg.poolA : cfg.poolB;
+      const b = st.turn % 2 === 0 ? cfg.poolB : cfg.poolA;
       st.turn++;
-      const arr = p.length ? p : a;
-      return arr.length ? arr[st.turn % arr.length] : "";
+      const list = a.length ? a : b;
+      return list.length ? list[st.turn % list.length] : "";
     }
 
-    function startAd(id) {
-      if (st.todayAds >= cfg.dailyLimit) return;
-      const c = cfg.cards.find(x => x.id === id);
-      if (!c) return;
-      cur = c; left = c.sec;
-      const u = nextUrl();
-      if (u) window.open(u, "_blank", "noopener,noreferrer");
-      document.getElementById("mTitle").textContent = `${c.title} • +৳${c.reward}`;
+    function runItem(kind, id) {
+      let item, title;
+      if (kind === "slot") {
+        item = cfg.slots.find(x => x.id === id);
+        if (!item || item.watched >= cfg.dailySlotLimit) return;
+        title = `${item.name} (+${item.reward} ৳)`;
+      } else {
+        item = cfg.tasks.find(x => x.id === id);
+        if (!item || item.done) return;
+        title = `${item.title} (+${item.reward} ৳)`;
+      }
+      pending = { kind, item };
+      left = item.sec;
+      const url = nextLink();
+      if (url) window.open(url, "_blank", "noopener,noreferrer");
+      document.getElementById("mTitle").textContent = title;
       document.getElementById("mTimer").textContent = `${left}s`;
       const btn = document.getElementById("mClaim");
       btn.disabled = true; btn.textContent = "Wait...";
@@ -308,66 +312,85 @@
       iv = setInterval(() => {
         left--;
         document.getElementById("mTimer").textContent = `${Math.max(0, left)}s`;
-        if (left <= 0) { clearInterval(iv); btn.disabled = false; btn.textContent = `Claim +৳${c.reward}`; }
+        if (left <= 0) { clearInterval(iv); btn.disabled = false; btn.textContent = `Claim +${item.reward} ৳`; }
       }, 1000);
     }
 
     function closeModal() { clearInterval(iv); document.getElementById("modal").classList.remove("open"); }
 
     function claim() {
-      if (!cur || left > 0) return;
-      st.balance = +(st.balance + cur.reward).toFixed(2);
-      st.todayEarn = +(st.todayEarn + cur.reward).toFixed(2);
-      st.income = +(st.income + cur.reward).toFixed(2);
-      st.todayAds++;
-      st.logs.unshift({ text: `${cur.title} completed`, amt: `+৳${cur.reward}` });
+      if (!pending || left > 0) return;
+      const { kind, item } = pending;
+      if (kind === "slot") item.watched++; else item.done = true;
+      st.balance = +(st.balance + Number(item.reward)).toFixed(2);
+      st.earned = +(st.earned + Number(item.reward)).toFixed(2);
       closeModal(); save();
     }
 
-    function withdraw() {
-      const num = document.getElementById("wNum").value.trim();
-      const amt = Number(st.amount);
-      if (!num || !amt || amt > st.balance) return alert("নম্বর, অঙ্ক ও ব্যালেন্স চেক করো।");
+    function submitWithdraw() {
+      if (st.referrals < cfg.minRefs) {
+        return alert(`উইথড্র করতে কমপক্ষে ${cfg.minRefs} জন রেফারেল লাগবে।`);
+      }
+      const sel = document.getElementById("wMethod");
+      const method = sel.value;
+      const min = Number(sel.selectedOptions[0].dataset.min || 100);
+      const acc = document.getElementById("wAcc").value.trim();
+      const amt = Number(document.getElementById("wAmt").value);
+      if (!acc || isNaN(amt) || amt < min || amt > st.balance) {
+        return alert(`সঠিক নম্বর, মিনিমাম ${min} ৳ এবং ব্যালেন্স চেক করো।`);
+      }
       st.balance = +(st.balance - amt).toFixed(2);
-      st.withdrawn = +(st.withdrawn + amt).toFixed(2);
-      st.reqs.unshift(`${st.method} • ${num} • ৳${amt} (Pending)`);
-      document.getElementById("wNum").value = "";
-      save(); alert("রিকোয়েস্ট জমা হয়েছে।");
+      st.tx.unshift({ method, amt, date: new Date().toLocaleDateString("en-GB"), status: "PENDING" });
+      document.getElementById("wAmt").value = "";
+      save(); alert("Withdraw request submitted.");
+    }
+
+    function copyRef() {
+      const el = document.getElementById("refInput");
+      el.select(); navigator.clipboard?.writeText(el.value); alert("Copied");
+    }
+    function shareRef() {
+      const txt = document.getElementById("refInput").value;
+      if (navigator.share) navigator.share({ url: txt }); else copyRef();
     }
 
     function render() {
-      document.getElementById("appName").textContent = cfg.appName;
-      ["balHome","balWallet","balProf"].forEach(id => document.getElementById(id).textContent = `৳${st.balance.toFixed(2)}`);
-      document.getElementById("todayEarn").textContent = `৳${st.todayEarn.toFixed(2)}`;
-      document.getElementById("incProf").textContent = `৳${st.income.toFixed(2)}`;
-      document.getElementById("outProf").textContent = `৳${st.withdrawn.toFixed(2)}`;
-      document.getElementById("limitBadge").textContent = `${st.todayAds}/${cfg.dailyLimit}`;
-      document.getElementById("adsLimit").textContent = `${st.todayAds}/${cfg.dailyLimit}`;
+      document.getElementById("topName").textContent = cfg.appName;
+      ["hBal","pBal"].forEach(id => document.getElementById(id).textContent = `${st.balance.toFixed(2)} ৳`);
+      ["hEarn","pEarn"].forEach(id => document.getElementById(id).textContent = st.earned.toFixed(2));
+      ["hRef","pRef"].forEach(id => document.getElementById(id).textContent = st.referrals);
 
-      const locked = st.todayAds >= cfg.dailyLimit;
-      const html = cfg.cards.map(c => `
-        <div class="ad-tile ${locked ? "locked" : ""}" onclick="startAd(${c.id})">
-          <span class="ad-pill">${c.title} • ${c.sec}s</span>
-          <div class="ad-play">▶ Watch</div>
-          <div class="ad-meta"><span style="color:var(--muted);">Tap</span><span class="ok">+৳${c.reward}</span></div>
+      document.getElementById("adSlots").innerHTML = cfg.slots.map(s => {
+        const locked = s.watched >= cfg.dailySlotLimit;
+        return `<div class="ad-slot ${locked?"locked":""}" onclick="runItem('slot','${s.id}')">
+          <div class="tri"></div><b>${s.name}</b><small>${s.watched}/${cfg.dailySlotLimit} Watched</small>
+        </div>`;
+      }).join("");
+
+      const taskHtml = cfg.tasks.map(t => `
+        <div class="task-row">
+          <div class="t-left">
+            <div class="t-ico">✈</div>
+            <div><div class="t-title">${t.title}</div><div class="t-rew">+${t.reward} ৳</div></div>
+          </div>
+          <button class="start-btn" ${t.done?"disabled":""} onclick="runItem('task',${t.id})">${t.done?"Done":"Start"}</button>
         </div>
       `).join("");
-      document.getElementById("homeAds").innerHTML = html;
-      document.getElementById("allAds").innerHTML = html;
+      document.getElementById("homeTasks").innerHTML = taskHtml;
+      document.getElementById("allTasks").innerHTML = taskHtml;
 
-      document.getElementById("liveLog").innerHTML = st.logs.length
-        ? st.logs.slice(0,5).map(l => `<div class="log-item"><span>${l.text}</span><b class="ok">${l.amt}</b></div>`).join("")
-        : `<div style="font-size:12px;color:var(--muted);">কাজ শুরু করলে এখানে আপডেট উঠবে।</div>`;
+      const ok = st.referrals >= cfg.minRefs;
+      document.getElementById("refGate").className = ok ? "req-ok" : "req-alert";
+      document.getElementById("refGate").textContent = ok
+        ? `Referral requirement completed (${st.referrals}/${cfg.minRefs}).`
+        : `Withdraw locked: কমপক্ষে ${cfg.minRefs} জন রেফারেল লাগবে (বর্তমান: ${st.referrals}/${cfg.minRefs})`;
 
-      document.getElementById("methodList").innerHTML = cfg.methods.map(m =>
-        `<div class="m-btn ${st.method===m?"active":""}" onclick="st.method='${m}';save()">${m}</div>`
-      ).join("");
-      document.getElementById("amtList").innerHTML = cfg.amounts.map(a =>
-        `<button class="a-btn ${st.amount===a?"active":""}" onclick="st.amount=${a};save()">৳${a}</button>`
-      ).join("");
-      document.getElementById("wHist").innerHTML = st.reqs.length
-        ? st.reqs.map(r => `<div class="log-item"><span>${r}</span></div>`).join("")
-        : "এখনো কোনো রিকোয়েস্ট নেই।";
+      document.getElementById("txList").innerHTML = st.tx.length
+        ? st.tx.map(x => `<div class="tx-row"><div><b>${x.method} - ${x.amt} ৳</b><div style="font-size:11px;color:var(--muted);">${x.date}</div></div><span class="${x.status==="COMPLETED"?"pill-ok":"pill-p"}">${x.status}</span></div>`).join("")
+        : `<div style="font-size:13px;color:var(--muted);">এখনো কোনো ট্রানজ্যাকশন নেই।</div>`;
+
+      document.getElementById("refInput").value = `${location.origin}${location.pathname}?startapp=user`;
+      document.getElementById("pReq").textContent = `${st.referrals} / ${cfg.minRefs} Referrals`;
     }
 
     render();
