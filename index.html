@@ -67,6 +67,7 @@
     .doc-card { padding: 16px; line-height: 1.65; font-size: 13px; color: #374151; }
     .doc-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--or-deep); }
     .doc-card ul { margin: 6px 0 0; padding-left: 18px; }
+    .min-banner { background: var(--or-soft); border: 1px solid var(--line); color: var(--or-deep); padding: 10px 12px; border-radius: 14px; font-size: 13px; font-weight: 800; margin-bottom: 12px; }
 
     .task-list { display: flex; flex-direction: column; gap: 10px; }
     .task-row { padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -170,6 +171,7 @@
         <div style="font-size:12px;" id="wCond">শর্ত: কমপক্ষে ৫ জন রেফারেল প্রয়োজন</div>
       </div>
       <div class="card-3d doc-card">
+        <div class="min-banner" id="wMinBanner">মিনিমাম উইথড্র: 100 টাকা (অ্যাডমিন নিয়ন্ত্রিত)</div>
         <div class="bal-lbl" style="color:var(--or-deep);">পেমেন্ট মেথড</div>
         <div class="pay-grid">
           <div class="pay-item active" data-m="bKash" data-min="100" onclick="pickPay(this)">bKash</div>
@@ -250,13 +252,19 @@
     <button id="n-profile" onclick="go('profile')"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>প্রোফাইল</button>
   </div>
 
-  <script>
-    const SUPPORT_TG_USERNAME = "TUSHAT4T7";
-    const BACKEND_SYNC_URL = ""; // পরে Firebase/PHP API URL বসালে অ্যাডমিন থেকে ব্যালেন্স বাড়ানো/কমানো লাইভ সিঙ্ক হবে
+  <script src="./firebase-config.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getFirestore, doc, setDoc, onSnapshot, addDoc, collection, query, where
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
+    const SUPPORT_TG_USERNAME = "TUSHAT4T7";
     const tg = window.Telegram?.WebApp;
     tg?.ready(); tg?.expand();
     const u = tg?.initDataUnsafe?.user || { id: 0, first_name: "Telegram User" };
+    const uid = String(u.id || localStorage.getItem("adspulse_uid") || "guest_demo");
+    localStorage.setItem("adspulse_uid", uid);
     const today = () => new Date().toISOString().slice(0, 10);
 
     const cfg = Object.assign({
@@ -284,19 +292,18 @@
     if (st.day !== today()) { st.day = today(); st.todayDone = 0; st.doneIds = []; }
 
     let pay = { method: "bKash", min: 100 };
-    let activeAd = null, cdLeft = 0, cdTimer = null;
-    const save = () => { localStorage.setItem("adspulse_st_or_v1", JSON.stringify(st)); render(); };
+    let activeAd = null, cdLeft = 0, cdTimer = null, db = null;
+    const saveLocal = () => { localStorage.setItem("adspulse_st_or_v1", JSON.stringify(st)); render(); };
 
-    async function syncUserBalance() {
-      if (!BACKEND_SYNC_URL || !u.id) return;
+    async function syncUserToCloud() {
+      if (!db) return;
       try {
-        const res = await fetch(`${BACKEND_SYNC_URL}?uid=${encodeURIComponent(u.id)}`);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (typeof data.balance === "number") {
-          st.balance = +data.balance.toFixed(2);
-          save();
-        }
+        await setDoc(doc(db, "users", uid), {
+          balance: Number(st.balance || 0),
+          earned: Number(st.earned || 0),
+          referrals: Number(st.referrals || 0),
+          updatedAt: Date.now()
+        }, { merge: true });
       } catch (_) {}
     }
 
@@ -354,7 +361,7 @@
       document.getElementById("adModal").classList.remove("open");
     }
 
-    function claimAdBox() {
+    async function claimAdBox() {
       if (!activeAd || cdLeft > 0) return;
       st.doneIds.push(activeAd.id);
       st.todayDone++;
@@ -362,26 +369,44 @@
       st.balance = +(st.balance + activeAd.reward).toFixed(2);
       st.earned = +(st.earned + activeAd.reward).toFixed(2);
       st.tx.unshift({ title: `${activeAd.title} (+${activeAd.reward.toFixed(2)} ৳)`, status: "COMPLETED" });
-      closeAdModal(); save();
+      closeAdModal();
+      saveLocal();
+      await syncUserToCloud();
     }
 
     function pickPay(el) {
       document.querySelectorAll(".pay-item").forEach(x => x.classList.remove("active"));
       el.classList.add("active");
       pay = { method: el.dataset.m, min: Number(el.dataset.min || 100) };
+      render();
     }
 
-    function submitWithdraw() {
+    async function submitWithdraw() {
+      const minReq = Math.max(Number(cfg.minWithdraw || 100), Number(pay.min || 100));
       if (st.referrals < cfg.minRefs) return alert(`উইথড্র করতে কমপক্ষে ${cfg.minRefs} জন রেফারেল লাগবে।`);
       const amt = Number(document.getElementById("wAmt").value);
       const acc = document.getElementById("wAcc").value.trim();
-      const minReq = Math.max(cfg.minWithdraw, pay.min);
       if (!acc || isNaN(amt) || amt < minReq || amt > st.balance) return alert(`নম্বর, মিনিমাম ${minReq} টাকা এবং ব্যালেন্স চেক করুন।`);
       st.balance = +(st.balance - amt).toFixed(2);
       st.withdrawCount++;
       st.tx.unshift({ title: `${pay.method} • ${acc} • ${amt} ৳`, status: "PENDING" });
       document.getElementById("wAmt").value = ""; document.getElementById("wAcc").value = "";
-      save(); alert("উইথড্র রিকোয়েস্ট জমা হয়েছে।");
+      saveLocal();
+      if (db) {
+        try {
+          await addDoc(collection(db, "withdraws"), {
+            userId: uid,
+            method: pay.method,
+            wallet: acc,
+            amount: amt,
+            minWithdrawAtRequest: minReq,
+            status: "pending",
+            createdAt: Date.now()
+          });
+          await syncUserToCloud();
+        } catch (_) {}
+      }
+      alert("উইথড্র রিকোয়েস্ট জমা হয়েছে।");
     }
 
     function shareRef() {
@@ -397,7 +422,7 @@
       document.getElementById("noticeModal").classList.add("open");
     }
     function closeNotice(skipToday) {
-      if (skipToday) { st.noticeDismissedDay = today(); save(); }
+      if (skipToday) { st.noticeDismissedDay = today(); saveLocal(); }
       document.getElementById("noticeModal").classList.remove("open");
     }
 
@@ -414,11 +439,12 @@
     }
 
     function render() {
-      document.getElementById("topUid").textContent = u.id ? `TG ID: ${u.id}` : "TG ID: Guest";
+      document.getElementById("topUid").textContent = u.id ? `TG ID: ${u.id}` : `TG ID: ${uid}`;
       document.getElementById("pName").textContent = u.first_name || "Telegram User";
-      document.getElementById("pUid").textContent = u.id ? `Telegram ID: ${u.id}` : "Telegram ID: Guest";
+      document.getElementById("pUid").textContent = u.id ? `Telegram ID: ${u.id}` : `Telegram ID: ${uid}`;
 
       const lim = Number(cfg.dailyTaskLimit || 50);
+      const minReq = Math.max(Number(cfg.minWithdraw || 100), Number(pay.min || 100));
       const locked = st.todayDone >= lim;
       const days = Math.max(1, Math.floor((Date.now() - Number(st.joinedAt || Date.now())) / 86400000) + 1);
 
@@ -437,9 +463,11 @@
       document.getElementById("s0Sub").textContent = locked ? "আজকের কোটা শেষ" : "টাস্কে যান";
       document.getElementById("s1Sub").textContent = `${st.adsCount}টি সম্পন্ন`;
       document.getElementById("wCond").textContent = `শর্ত: কমপক্ষে ${cfg.minRefs} জন রেফারেল (বর্তমান: ${st.referrals}/${cfg.minRefs})`;
+      document.getElementById("wMinBanner").textContent = `মিনিমাম উইথড্র: ${minReq} টাকা (অ্যাডমিন থেকে নিয়ন্ত্রিত)`;
+      document.getElementById("wAmt").placeholder = `অ্যামাউন্ট (মিনিমাম ${minReq} টাকা)`;
       document.getElementById("taskCnt").textContent = `${st.todayDone} / ${lim}`;
 
-      document.getElementById("homeAbout").innerHTML = `<h4>AdsPulse নিয়মাবলি</h4><ul><li>দৈনিক কোটা: ${lim}টি</li><li>উইথড্রর জন্য রেফারেল: ${cfg.minRefs} জন</li><li>চৌকো বক্সে টাইমিং শেষ করে Claim করুন</li></ul>`;
+      document.getElementById("homeAbout").innerHTML = `<h4>AdsPulse নিয়মাবলি</h4><ul><li>দৈনিক কোটা: ${lim}টি</li><li>মিনিমাম উইথড্র: ${minReq} টাকা</li><li>উইথড্রর জন্য রেফারেল: ${cfg.minRefs} জন</li></ul>`;
 
       const list = cfg.ads.length ? cfg.ads : [{ title: "ডেইলি অ্যাড", sec: 20, reward: 1 }];
       let html = "";
@@ -464,9 +492,53 @@
       document.getElementById("taskList").innerHTML = html;
     }
 
+    Object.assign(window, {
+      go, openAdBox, openCurrentAdLink, closeAdModal, claimAdBox,
+      pickPay, submitWithdraw, shareRef, showNotice, closeNotice,
+      openInfoModal, openSupportTelegram
+    });
+
     render();
-    syncUserBalance();
     showNotice(false);
+
+    if (window.ADSPULSE_FIREBASE_CONFIG?.apiKey) {
+      const app = initializeApp(window.ADSPULSE_FIREBASE_CONFIG);
+      db = getFirestore(app);
+
+      onSnapshot(doc(db, "config", "main"), (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        if (d.dailyQuota !== undefined) cfg.dailyTaskLimit = Number(d.dailyQuota);
+        if (d.referralLimit !== undefined) cfg.minRefs = Number(d.referralLimit);
+        if (d.minWithdraw !== undefined) cfg.minWithdraw = Number(d.minWithdraw);
+        if (d.noticeText) cfg.noticeText = String(d.noticeText);
+        localStorage.setItem("adspulse_cfg_or_v1", JSON.stringify(cfg));
+        render();
+      });
+
+      onSnapshot(doc(db, "users", uid), (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        if (typeof d.balance === "number") st.balance = +d.balance.toFixed(2);
+        if (typeof d.earned === "number") st.earned = +d.earned.toFixed(2);
+        if (typeof d.referrals === "number") st.referrals = Number(d.referrals);
+        saveLocal();
+      });
+
+      onSnapshot(query(collection(db, "withdraws"), where("userId", "==", uid)), (snap) => {
+        if (snap.empty) return;
+        const cloudTx = [];
+        snap.forEach((docSnap) => {
+          const w = docSnap.data();
+          cloudTx.push({
+            title: `${w.method || "WALLET"} • ${w.wallet || "-"} • ${w.amount || 0} ৳`,
+            status: String(w.status || "pending").toUpperCase()
+          });
+        });
+        st.tx = cloudTx;
+        saveLocal();
+      });
+    }
   </script>
 </body>
 </html>
