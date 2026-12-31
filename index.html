@@ -3,98 +3,452 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AdsPulse Admin</title>
+  <title>AdsPulse</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    body { font-family: system-ui, sans-serif; background: #fff5f8; color: #1f2937; margin: 0; padding: 16px; }
-    .box { max-width: 620px; margin: 0 auto 14px; background: #fff; border: 1.5px solid #fbcfe8; border-radius: 18px; padding: 16px; }
-    h2, h3 { margin: 0 0 10px; color: #be185d; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    label { display: block; font-size: 12px; font-weight: 800; margin-top: 8px; }
-    input, textarea { width: 100%; padding: 10px; border-radius: 12px; border: 1px solid #f9a8d4; margin-top: 4px; box-sizing: border-box; }
-    button { background: linear-gradient(145deg, #f472b6, #be185d); color: #fff; border: 0; border-radius: 12px; padding: 11px 14px; font-weight: 800; cursor: pointer; margin-top: 10px; }
-    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #fce7f3; font-size: 13px; }
-    .btn-sm { padding: 6px 10px; margin: 0 0 0 6px; font-size: 12px; }
+    :root {
+      --bg: #fff5f8;
+      --card: #ffffff;
+      --pink: #ec4899;
+      --pink-deep: #be185d;
+      --rose-soft: #fce7f3;
+      --line: #fbcfe8;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --ok: #059669;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; color: var(--text); padding-bottom: 92px;
+      background: radial-gradient(circle at top, #fce7f3 0%, var(--bg) 55%);
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line); padding: 13px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 17px; color: var(--pink-deep); }
+    .brand-3d {
+      width: 34px; height: 34px; border-radius: 12px; color: #fff;
+      background: linear-gradient(145deg, #f472b6, var(--pink-deep));
+      display: grid; place-items: center; box-shadow: 0 8px 18px rgba(236,72,153,0.32);
+    }
+    .uid-badge {
+      font-size: 11px; font-weight: 800; background: var(--rose-soft); color: var(--pink-deep);
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line);
+    }
+
+    .wrap { max-width: 460px; margin: 0 auto; padding: 14px; perspective: 900px; }
+
+    .card-3d {
+      background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+      box-shadow: 0 12px 26px rgba(219,39,119,0.09), inset 0 1px 0 #fff;
+      position: relative; overflow: hidden; transition: transform 0.22s ease;
+    }
+    .card-3d:active { transform: scale(0.985) rotateX(4deg); }
+    .pulse-pop { animation: softPop 2.8s ease-in-out infinite; }
+    @keyframes softPop {
+      0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 14px 28px rgba(236,72,153,0.16); }
+      50% { transform: translateY(-3px) scale(1.015); box-shadow: 0 20px 34px rgba(236,72,153,0.28); }
+    }
+
+    .bal-hero {
+      padding: 22px 18px; text-align: center;
+      background: linear-gradient(145deg, #ffffff 0%, #fdf2f8 65%, #fce7f3 100%);
+      border: 1.5px solid #f9a8d4;
+    }
+    .bal-hero::after {
+      content: ""; position: absolute; inset: -120% -60%;
+      background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,0.65) 50%, transparent 62%);
+      animation: sheen 4.2s infinite; pointer-events: none;
+    }
+    @keyframes sheen { 0% { transform: translateX(-45%) rotate(10deg); } 100% { transform: translateX(45%) rotate(10deg); } }
+    .bal-lbl { font-size: 12px; font-weight: 800; color: var(--pink-deep); letter-spacing: 0.6px; }
+    .bal-val { font-size: 34px; font-weight: 900; margin: 6px 0 12px; color: #111827; }
+    .bal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .bal-mini { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 10px; }
+    .bal-mini b { display: block; font-size: 16px; color: var(--pink-deep); }
+    .bal-mini span { font-size: 11px; color: var(--muted); }
+
+    .sec-title { display: flex; justify-content: space-between; align-items: center; margin: 18px 2px 10px; }
+    .sec-title h3 { margin: 0; font-size: 15px; font-weight: 900; }
+    .sec-title span { font-size: 12px; font-weight: 800; color: var(--pink-deep); }
+
+    .slots-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .slot-box { padding: 16px; text-align: center; cursor: pointer; }
+    .slot-box.locked { opacity: 0.45; cursor: not-allowed; }
+    .vid-3d {
+      width: 48px; height: 48px; border-radius: 16px; margin: 0 auto 10px; color: #fff;
+      background: linear-gradient(145deg, #f472b6, var(--pink));
+      display: grid; place-items: center; box-shadow: 0 8px 18px rgba(236,72,153,0.3);
+    }
+
+    .doc-card { padding: 16px; line-height: 1.65; font-size: 13px; color: #374151; }
+    .doc-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--pink-deep); }
+    .doc-card ul { margin: 6px 0 0; padding-left: 18px; }
+
+    .task-list { display: flex; flex-direction: column; gap: 10px; }
+    .task-row { padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .t-left { display: flex; align-items: center; gap: 12px; }
+    .t-vid {
+      width: 44px; height: 44px; border-radius: 14px; color: #fff; flex-shrink: 0;
+      background: linear-gradient(145deg, #fb7185, var(--pink-deep));
+      display: grid; place-items: center; box-shadow: 0 6px 14px rgba(219,39,119,0.25);
+    }
+    .t-title { font-weight: 800; font-size: 13px; }
+    .t-rew { font-size: 12px; font-weight: 900; color: var(--ok); margin-top: 2px; }
+    .btn-go {
+      border: 0; border-radius: 12px; padding: 9px 15px; font-weight: 900; font-size: 12px;
+      cursor: pointer; color: #fff; background: linear-gradient(145deg, #f472b6, var(--pink-deep));
+    }
+    .btn-claim { background: linear-gradient(145deg, #10b981, #059669); }
+    .btn-go:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+    .pay-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
+    .pay-item { padding: 12px 6px; text-align: center; cursor: pointer; border-radius: 16px; border: 2px solid var(--line); background: #fff; }
+    .pay-item.active { border-color: var(--pink); background: #fdf2f8; box-shadow: 0 8px 16px rgba(236,72,153,0.16); }
+    .p-logo { width: 36px; height: 36px; border-radius: 11px; margin: 0 auto 6px; color: #fff; font-weight: 900; font-size: 12px; display: grid; place-items: center; }
+    .bk { background: #e2136e; } .ng { background: #f97316; } .rk { background: #7e22ce; }
+    input { width: 100%; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; font-size: 14px; margin-bottom: 10px; }
+    .note-box { background: #fdf2f8; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; font-size: 12px; margin-top: 12px; }
+    .note-box ul { margin: 6px 0 0; padding-left: 18px; color: #374151; }
+
+    .prof-banner {
+      padding: 20px; text-align: center; color: #fff; margin-bottom: 12px;
+      background: linear-gradient(135deg, #ec4899, #9d174d);
+    }
+    .prof-av { width: 62px; height: 62px; border-radius: 20px; margin: 0 auto 8px; background: rgba(255,255,255,0.22); display: grid; place-items: center; font-size: 24px; font-weight: 900; overflow: hidden; }
+    .prof-av img { width: 100%; height: 100%; object-fit: cover; }
+    .stat-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .stat-4 .card-3d { padding: 14px; }
+    .stat-4 b { font-size: 18px; display: block; color: var(--pink-deep); }
+    .stat-4 span { font-size: 11px; color: var(--muted); }
+    .menu-card { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; cursor: pointer; font-weight: 800; }
+
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(255,255,255,0.96); border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 6px 10px;
+    }
+    .nav button { background: none; border: 0; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; }
+    .nav button.active { color: var(--pink-deep); }
+    .nav svg { width: 20px; height: 20px; }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(17,24,39,0.55); display: none; place-items: center; padding: 16px; z-index: 50; }
+    .modal-bg.open { display: grid; }
+    .modal { background: #fff; border-radius: 22px; padding: 20px; width: 100%; max-width: 380px; border: 1.5px solid var(--line); }
+    .m-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .m-head h4 { margin: 0; color: var(--pink-deep); font-size: 16px; }
+    .m-close { border: 0; background: var(--rose-soft); color: var(--pink-deep); width: 30px; height: 30px; border-radius: 10px; font-weight: 900; cursor: pointer; }
+    .reward-row { padding: 11px 12px; border-radius: 14px; background: #fdf2f8; border: 1px solid var(--line); margin-bottom: 8px; display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h2>AdsPulse Admin Control</h2>
-    <div class="grid2">
-      <div><label>Daily Slot Limit</label><input id="dailyLimit" type="number" /></div>
-      <div><label>Visible Tasks (Sync)</label><input id="visibleTasks" type="number" /></div>
-      <div><label>Task Seconds</label><input id="taskSec" type="number" /></div>
-      <div><label>Task Reward (৳)</label><input id="taskReward" type="number" step="0.05" /></div>
-      <div><label>Min Referrals</label><input id="minRefs" type="number" /></div>
-      <div><label>Min Withdraw (৳)</label><input id="minWithdraw" type="number" /></div>
-    </div>
-    <label>Home About Points (এক লাইনে একটা)</label>
-    <textarea id="aboutPoints" rows="3"></textarea>
-    <label>Ad Pool A (এক লাইনে একটা লিংক)</label>
-    <textarea id="poolA" rows="2"></textarea>
-    <label>Ad Pool B (এক লাইনে একটা লিংক)</label>
-    <textarea id="poolB" rows="2"></textarea>
-    <button onclick="saveCfg()">Save Config</button>
+  <div class="topbar">
+    <div class="brand"><div class="brand-3d">A</div><span>AdsPulse</span></div>
+    <div class="uid-badge" id="topUid">UID: 0</div>
   </div>
 
-  <div class="box">
-    <h3>User Balance & Referrals (Test/Control)</h3>
-    <div class="grid2">
-      <div><label>Balance (৳)</label><input id="uBal" type="number" step="0.5" /></div>
-      <div><label>Referrals Count</label><input id="uRef" type="number" /></div>
+  <div class="wrap">
+    <!-- HOME -->
+    <div id="tab-home">
+      <div class="card-3d bal-hero pulse-pop">
+        <div class="bal-lbl">মেইন ব্যালেন্স</div>
+        <div class="bal-val" id="hBal">0.00 টাকা</div>
+        <div class="bal-grid">
+          <div class="bal-mini"><b id="hEarn">0.00 ৳</b><span>মোট আয়</span></div>
+          <div class="bal-mini"><b id="hRef">0 জন</b><span>রেফারেল</span></div>
+        </div>
+      </div>
+
+      <div class="sec-title"><h3>ডেইলি অ্যাডস</h3><span id="hLim">0 / 1000</span></div>
+      <div class="slots-2">
+        <div class="card-3d slot-box" id="s0" onclick="openSlot(0)">
+          <div class="vid-3d">▶</div>
+          <b>অ্যাড স্লট ১</b>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="s0Txt">0/1000</div>
+        </div>
+        <div class="card-3d slot-box" id="s1" onclick="openSlot(1)">
+          <div class="vid-3d">▶</div>
+          <b>অ্যাড স্লট ২</b>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="s1Txt">0/1000</div>
+        </div>
+      </div>
+
+      <div class="sec-title"><h3>AdsPulse সম্পর্কে</h3><span>তথ্য ও নিয়ম</span></div>
+      <div class="card-3d doc-card" id="homeAbout"></div>
     </div>
-    <button onclick="saveUser()">Update User</button>
+
+    <!-- TASK -->
+    <div id="tab-task" style="display:none;">
+      <div class="sec-title"><h3>ভিডিও টাস্ক</h3><span id="taskCnt">0</span></div>
+      <div class="task-list" id="taskList"></div>
+    </div>
+
+    <!-- WITHDRAW -->
+    <div id="tab-withdraw" style="display:none;">
+      <div class="card-3d bal-hero" style="margin-bottom:12px;padding:16px;">
+        <div class="bal-lbl">উত্তোলনযোগ্য ব্যালেন্স</div>
+        <div class="bal-val" style="font-size:28px;margin:4px 0;" id="wBal">0.00 টাকা</div>
+        <div style="font-size:12px;color:var(--muted);" id="wCond">শর্ত: কমপক্ষে ৫ জন রেফারেল প্রয়োজন</div>
+      </div>
+
+      <div class="card-3d doc-card">
+        <div class="bal-lbl">পেমেন্ট মেথড</div>
+        <div class="pay-grid">
+          <div class="pay-item active" data-m="bKash" data-min="100" onclick="pickPay(this)"><div class="p-logo bk">bK</div><b style="font-size:12px;">bKash</b></div>
+          <div class="pay-item" data-m="Nagad" data-min="100" onclick="pickPay(this)"><div class="p-logo ng">N</div><b style="font-size:12px;">Nagad</b></div>
+          <div class="pay-item" data-m="Rocket" data-min="200" onclick="pickPay(this)"><div class="p-logo rk">R</div><b style="font-size:12px;">Rocket</b></div>
+        </div>
+        <input id="wAmt" type="number" placeholder="অ্যামাউন্ট (টাকায়)" />
+        <input id="wAcc" placeholder="01XXXXXXXXX" />
+        <button class="btn-go" style="width:100%;padding:13px;font-size:14px;" onclick="submitWithdraw()">উইথড্র রিকোয়েস্ট করুন</button>
+
+        <div class="note-box">
+          <b style="color:var(--pink-deep);">উইথড্র শর্ত:</b>
+          <ul id="wRules"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="tab-profile" style="display:none;">
+      <div class="card-3d prof-banner">
+        <div class="prof-av" id="pAv">A</div>
+        <div style="font-weight:900;font-size:18px;" id="pName">AdsPulse User</div>
+        <div style="font-size:12px;opacity:0.9;" id="pUid">ইউজার আইডি: 0</div>
+      </div>
+
+      <div class="stat-4">
+        <div class="card-3d"><span>মোট আয়</span><b id="pEarn">0.00 টাকা</b></div>
+        <div class="card-3d"><span>মোট অ্যাডস</span><b id="pAds">0</b></div>
+        <div class="card-3d"><span>রেফারেল</span><b id="pRef">0</b></div>
+        <div class="card-3d"><span>রেফারেল শেয়ার</span><b style="font-size:13px;cursor:pointer;" onclick="shareRef()">লিংক পাঠান ↗</b></div>
+      </div>
+
+      <div class="card-3d menu-card" onclick="openModal('history')"><span>🕘 ট্রানজেকশন হিস্ট্রি</span><span>›</span></div>
+      <div class="card-3d menu-card" onclick="openModal('rewards')"><span>🎁 রিওয়ার্ডস</span><span>›</span></div>
+      <div class="card-3d menu-card" onclick="openModal('privacy')"><span>🛡️ প্রাইভেসি পলিসি</span><span>›</span></div>
+      <div class="card-3d menu-card" onclick="openModal('terms')"><span>📄 টার্মস অ্যান্ড কন্ডিশন</span><span>›</span></div>
+    </div>
   </div>
 
-  <div class="box">
-    <h3>Withdraw Requests</h3>
-    <div id="reqList"></div>
+  <div class="modal-bg" id="modal">
+    <div class="modal">
+      <div class="m-head"><h4 id="mTitle">তথ্য</h4><button class="m-close" onclick="closeModal()">✕</button></div>
+      <div id="mBody" style="font-size:13px;line-height:1.6;"></div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="active" id="n-home" onclick="go('home')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5L12 3z"/></svg>হোম</button>
+    <button id="n-task" onclick="go('task')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>টাস্ক</button>
+    <button id="n-withdraw" onclick="go('withdraw')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h2"/></svg>উইথড্র</button>
+    <button id="n-profile" onclick="go('profile')"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>প্রোফাইল</button>
   </div>
 
   <script>
-    const cfgKey = "adspulse_cfg_v2", stKey = "adspulse_st_v2";
-    const cfg = Object.assign({
-      dailyLimit: 1000, visibleTasks: 20, taskSec: 20, taskReward: 1, minRefs: 5, minWithdraw: 100,
-      aboutHeading: "AdsPulse প্ল্যাটফর্ম গাইড",
-      aboutPoints: ["ডেইলি স্লট বা ভিডিও টাস্কে ক্লিক করে নির্ধারিত সময় ভিজিট করুন।","সময় শেষ হয়ে ফিরে এলে Claim বাটন চালু হবে।","উইথড্র করার আগে রেফারেল শর্ত পূরণ থাকতে হবে।"],
-      poolA: [], poolB: []
-    }, JSON.parse(localStorage.getItem(cfgKey) || "{}"));
-    const st = Object.assign({ balance: 0, referrals: 0, tx: [] }, JSON.parse(localStorage.getItem(stKey) || "{}"));
+    const tg = window.Telegram?.WebApp;
+    tg?.ready(); tg?.expand();
+    const u = tg?.initDataUnsafe?.user || { id: 0, first_name: "AdsPulse User", photo_url: "" };
 
-    function load() {
-      ["dailyLimit","visibleTasks","taskSec","taskReward","minRefs","minWithdraw"].forEach(k => document.getElementById(k).value = cfg[k]);
-      document.getElementById("aboutPoints").value = (cfg.aboutPoints || []).join("\n");
-      document.getElementById("poolA").value = (cfg.poolA || []).join("\n");
-      document.getElementById("poolB").value = (cfg.poolB || []).join("\n");
-      document.getElementById("uBal").value = st.balance;
-      document.getElementById("uRef").value = st.referrals;
-      renderReq();
+    const cfg = Object.assign({
+      dailyLimit: 1000,
+      visibleTasks: 20,
+      taskSec: 20,
+      taskReward: 1.00,
+      minRefs: 5,
+      minWithdraw: 100,
+      aboutHeading: "AdsPulse প্ল্যাটফর্ম গাইড",
+      aboutPoints: [
+        "ডেইলি স্লট বা ভিডিও টাস্কে ক্লিক করে নির্ধারিত সময় ভিজিট করুন।",
+        "সময় শেষ হয়ে ফিরে এলে Claim বাটন চালু হবে এবং ব্যালেন্স যুক্ত হবে।",
+        "উইথড্র করার আগে নির্ধারিত রেফারেল শর্ত পূরণ থাকতে হবে।"
+      ],
+      rewards: [
+        ["ভিডিও অ্যাড দেখা", "প্রতি অ্যাডে নির্ধারিত রিওয়ার্ড"],
+        ["বোনাস টাস্ক", "অ্যাডমিন ঘোষিত বোনাস"],
+        ["রেফারেল বোনাস", "আমন্ত্রিত ইউজার সক্রিয় হলে"]
+      ],
+      privacyText: "আপনার Telegram ID ও লেনদেনের রেকর্ড শুধুমাত্র অ্যাকাউন্ট ভেরিফিকেশন ও পেমেন্ট প্রসেসিংয়ের জন্য ব্যবহৃত হয়।",
+      termsText: "ভুয়া ক্লিক বা অটো-স্ক্রিপ্ট ব্যবহার করলে অ্যাকাউন্ট সীমিত হতে পারে। পেমেন্ট যাচাইয়ের পর সম্পন্ন হয়।",
+      poolA: [], poolB: []
+    }, JSON.parse(localStorage.getItem("adspulse_cfg_v2") || "{}"));
+
+    let st = Object.assign({
+      balance: 0, earned: 0, adsCount: 0, referrals: 0,
+      slotWatched: [0, 0], turn: 0, running: {}, tx: []
+    }, JSON.parse(localStorage.getItem("adspulse_st_v2") || "{}"));
+
+    let pay = { method: "bKash", min: 100 };
+    const save = () => { localStorage.setItem("adspulse_st_v2", JSON.stringify(st)); render(); };
+
+    function go(t) {
+      ["home","task","withdraw","profile"].forEach(x => {
+        document.getElementById("tab-" + x).style.display = x === t ? "block" : "none";
+        document.getElementById("n-" + x)?.classList.toggle("active", x === t);
+      });
     }
-    function saveCfg() {
-      ["dailyLimit","visibleTasks","taskSec","taskReward","minRefs","minWithdraw"].forEach(k => cfg[k] = Number(document.getElementById(k).value));
-      cfg.aboutPoints = document.getElementById("aboutPoints").value.split("\n").map(s => s.trim()).filter(Boolean);
-      cfg.poolA = document.getElementById("poolA").value.split("\n").map(s => s.trim()).filter(Boolean);
-      cfg.poolB = document.getElementById("poolB").value.split("\n").map(s => s.trim()).filter(Boolean);
-      localStorage.setItem(cfgKey, JSON.stringify(cfg));
-      alert("Config saved.");
+
+    function nextUrl() {
+      const a = st.turn % 2 === 0 ? cfg.poolA : cfg.poolB;
+      const b = st.turn % 2 === 0 ? cfg.poolB : cfg.poolA;
+      st.turn++;
+      const list = a.length ? a : b;
+      return list.length ? list[st.turn % list.length] : "https://example.com";
     }
-    function saveUser() {
-      st.balance = Number(document.getElementById("uBal").value || 0);
-      st.referrals = Number(document.getElementById("uRef").value || 0);
-      localStorage.setItem(stKey, JSON.stringify(st));
-      alert("User updated.");
+
+    function startFlow(key, sec) {
+      window.open(nextUrl(), "_blank", "noopener,noreferrer");
+      st.running[key] = { startedAt: Date.now(), sec: Number(sec || 20), ready: false, done: false };
+      save();
     }
-    function actReq(i, status) {
-      if (!st.tx[i]) return;
-      st.tx[i].status = status;
-      localStorage.setItem(stKey, JSON.stringify(st));
-      renderReq();
+
+    function openSlot(i) {
+      if (st.slotWatched[i] >= cfg.dailyLimit) return;
+      startFlow("slot_" + i, cfg.taskSec);
+      go("task");
     }
-    function renderReq() {
-      document.getElementById("reqList").innerHTML = st.tx.length
-        ? st.tx.map((x, i) => `<div class="row"><span>${x.title} — <b>${x.status}</b></span><div><button class="btn-sm" onclick="actReq(${i},'COMPLETED')">Approve</button><button class="btn-sm" onclick="actReq(${i},'REJECTED')">Reject</button></div></div>`).join("")
-        : "কোনো রিকোয়েস্ট নেই।";
+
+    function checkTimers() {
+      let ch = false;
+      const now = Date.now();
+      for (const k in st.running) {
+        const r = st.running[k];
+        if (!r.done && !r.ready && (now - r.startedAt) >= r.sec * 1000) { r.ready = true; ch = true; }
+      }
+      if (ch) save();
     }
-    load();
+
+    function claim(key) {
+      const r = st.running[key];
+      if (!r || !r.ready || r.done) return;
+      r.done = true;
+      const rew = Number(cfg.taskReward || 1);
+      st.balance = +(st.balance + rew).toFixed(2);
+      st.earned = +(st.earned + rew).toFixed(2);
+      st.adsCount++;
+      if (key.startsWith("slot_")) {
+        const idx = Number(key.split("_")[1]);
+        st.slotWatched[idx] = (st.slotWatched[idx] || 0) + 1;
+      }
+      st.tx.unshift({ title: `টাস্ক বোনাস (+${rew.toFixed(2)} ৳)`, status: "COMPLETED" });
+      save();
+    }
+
+    function pickPay(el) {
+      document.querySelectorAll(".pay-item").forEach(x => x.classList.remove("active"));
+      el.classList.add("active");
+      pay = { method: el.dataset.m, min: Number(el.dataset.min || 100) };
+    }
+
+    function submitWithdraw() {
+      if (st.referrals < cfg.minRefs) return alert(`উইথড্র করতে কমপক্ষে ${cfg.minRefs} জন রেফারেল লাগবে।`);
+      const amt = Number(document.getElementById("wAmt").value);
+      const acc = document.getElementById("wAcc").value.trim();
+      const minReq = Math.max(cfg.minWithdraw, pay.min);
+      if (!acc || isNaN(amt) || amt < minReq || amt > st.balance) return alert(`সঠিক নম্বর, মিনিমাম ${minReq} টাকা এবং ব্যালেন্স চেক করুন।`);
+      st.balance = +(st.balance - amt).toFixed(2);
+      st.tx.unshift({ title: `${pay.method} • ${acc} • ${amt} ৳`, status: "PENDING" });
+      document.getElementById("wAmt").value = "";
+      document.getElementById("wAcc").value = "";
+      save(); alert("উইথড্র রিকোয়েস্ট জমা হয়েছে।");
+    }
+
+    function shareRef() {
+      const link = `https://t.me/YourBot?startapp=${u.id || "guest"}`;
+      if (tg?.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}`);
+      else { navigator.clipboard?.writeText(link); alert("রেফারেল লিংক কপি হয়েছে।"); }
+    }
+
+    function openModal(type) {
+      const mTitle = document.getElementById("mTitle");
+      const mBody = document.getElementById("mBody");
+      if (type === "history") {
+        mTitle.textContent = "ট্রানজেকশন হিস্ট্রি";
+        mBody.innerHTML = st.tx.length
+          ? st.tx.map(x => `<div class="reward-row"><span>${x.title}</span><span>${x.status}</span></div>`).join("")
+          : "এখনো কোনো হিস্ট্রি নেই।";
+      } else if (type === "rewards") {
+        mTitle.textContent = "রিওয়ার্ডস";
+        mBody.innerHTML = cfg.rewards.map(r => `<div class="reward-row"><span>${r[0]}</span><span>${r[1]}</span></div>`).join("");
+      } else if (type === "privacy") {
+        mTitle.textContent = "প্রাইভেসি পলিসি";
+        mBody.textContent = cfg.privacyText;
+      } else {
+        mTitle.textContent = "টার্মস অ্যান্ড কন্ডিশন";
+        mBody.textContent = cfg.termsText;
+      }
+      document.getElementById("modal").classList.add("open");
+    }
+    function closeModal() { document.getElementById("modal").classList.remove("open"); }
+
+    function render() {
+      const uid = u.id || 0;
+      document.getElementById("topUid").textContent = `UID: ${uid}`;
+      document.getElementById("pName").textContent = u.first_name || "AdsPulse User";
+      document.getElementById("pUid").textContent = `ইউজার আইডি: ${uid}`;
+      if (u.photo_url) document.getElementById("pAv").innerHTML = `<img src="${u.photo_url}" alt="">`;
+
+      document.getElementById("hBal").textContent = `${st.balance.toFixed(2)} টাকা`;
+      document.getElementById("wBal").textContent = `${st.balance.toFixed(2)} টাকা`;
+      document.getElementById("hEarn").textContent = `${st.earned.toFixed(2)} ৳`;
+      document.getElementById("pEarn").textContent = `${st.earned.toFixed(2)} টাকা`;
+      document.getElementById("hRef").textContent = `${st.referrals} জন`;
+      document.getElementById("pRef").textContent = `${st.referrals}`;
+      document.getElementById("pAds").textContent = `${st.adsCount}`;
+
+      const totalW = (st.slotWatched[0] || 0) + (st.slotWatched[1] || 0);
+      document.getElementById("hLim").textContent = `${totalW} / ${cfg.dailyLimit}`;
+      document.getElementById("s0Txt").textContent = `${st.slotWatched[0] || 0}/${cfg.dailyLimit}`;
+      document.getElementById("s1Txt").textContent = `${st.slotWatched[1] || 0}/${cfg.dailyLimit}`;
+      document.getElementById("s0").classList.toggle("locked", st.slotWatched[0] >= cfg.dailyLimit);
+      document.getElementById("s1").classList.toggle("locked", st.slotWatched[1] >= cfg.dailyLimit);
+
+      document.getElementById("homeAbout").innerHTML =
+        `<h4>${cfg.aboutHeading}</h4><ul>${cfg.aboutPoints.map(p => `<li>${p}</li>`).join("")}</ul>`;
+
+      const count = Math.min(Number(cfg.visibleTasks || 20), Number(cfg.dailyLimit || 1000));
+      document.getElementById("taskCnt").textContent = `${count} টি`;
+      let rows = "";
+      for (let i = 1; i <= count; i++) {
+        const key = "t_" + i;
+        const r = st.running[key];
+        let btn = `<button class="btn-go" onclick="startFlow('${key}', ${cfg.taskSec})">দেখুন</button>`;
+        if (r?.done) btn = `<button class="btn-go" disabled>সম্পন্ন</button>`;
+        else if (r?.ready) btn = `<button class="btn-go btn-claim" onclick="claim('${key}')">Claim</button>`;
+        else if (r) {
+          const left = Math.max(0, Math.ceil(r.sec - (Date.now() - r.startedAt) / 1000));
+          btn = `<button class="btn-go" disabled>${left}s</button>`;
+        }
+        rows += `
+          <div class="card-3d task-row">
+            <div class="t-left">
+              <div class="t-vid">▶</div>
+              <div>
+                <div class="t-title">ভিডিও টাস্ক #${i} (${cfg.taskSec}s)</div>
+                <div class="t-rew">+${Number(cfg.taskReward).toFixed(2)} টাকা</div>
+              </div>
+            </div>
+            ${btn}
+          </div>`;
+      }
+      document.getElementById("taskList").innerHTML = rows;
+
+      document.getElementById("wCond").textContent = `শর্ত: কমপক্ষে ${cfg.minRefs} জন রেফারেল (বর্তমান: ${st.referrals}/${cfg.minRefs})`;
+      document.getElementById("wRules").innerHTML = `
+        <li>ন্যূনতম ${cfg.minWithdraw} টাকা উত্তোলন</li>
+        <li>ন্যূনতম ${cfg.minRefs}টি রেফারেল প্রয়োজন</li>
+        <li>ফিরে এসে Claim সম্পন্ন করা আবশ্যক</li>
+      `;
+    }
+
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) checkTimers(); });
+    window.addEventListener("focus", checkTimers);
+    setInterval(checkTimers, 1000);
+    render();
   </script>
 </body>
 </html>
