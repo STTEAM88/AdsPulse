@@ -67,8 +67,6 @@
     .or-icon { width: 48px; height: 48px; border-radius: 16px; margin: 0 auto 10px; color: #fff; background: linear-gradient(145deg, #fb923c, var(--or-deep)); display: grid; place-items: center; font-weight: 900; font-size: 15px; }
 
     .doc-card { padding: 16px; line-height: 1.65; font-size: 13px; color: #374151; }
-    .doc-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--or-deep); }
-    .doc-card ul { margin: 6px 0 0; padding-left: 18px; }
 
     .bonus-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
     .bonus-row { padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -109,6 +107,12 @@
       width: 100%; border: 0; background: transparent; padding: 11px 2px;
       font-size: 14px; font-weight: 700; color: var(--text); outline: none;
     }
+
+    .wd-hist-card { padding: 13px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .wd-meta { font-size: 13px; font-weight: 800; color: var(--text); }
+    .wd-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .badge-ok { color: #059669; font-weight: 900; font-size: 12px; white-space: nowrap; }
+    .badge-bad { color: #dc2626; font-weight: 900; font-size: 12px; white-space: nowrap; }
 
     .prof-banner { padding: 20px; text-align: center; color: #fff; margin-bottom: 12px; background: linear-gradient(135deg, #fb923c, var(--or-deep)); }
     .prof-logo { width: 64px; height: 64px; border-radius: 18px; object-fit: contain; background: #fff; padding: 4px; margin: 0 auto 8px; display: block; }
@@ -155,7 +159,7 @@
       <span>AdsPulse</span>
     </div>
     <div class="top-right">
-      <button class="notice-pill" onclick="showNotice(true)">নোটিশ</button>
+      <button class="notice-pill" onclick="showNotice()">নোটিশ</button>
       <div class="tg-chip"><span id="topUid">TG ID: Guest</span></div>
     </div>
   </div>
@@ -230,9 +234,6 @@
           </div>
         </div>
       </div>
-
-      <div class="sec-title"><h3>AdsPulse সম্পর্কে</h3></div>
-      <div class="card-3d doc-card" id="homeAbout"></div>
     </div>
 
     <!-- TASK -->
@@ -252,9 +253,9 @@
         <div class="wd-field">
           <div class="wd-ico">🏦</div>
           <select id="wMethod" onchange="syncMethodSelect()">
-            <option value="bKash" data-min="100">bKash (Min 100)</option>
-            <option value="Nagad" data-min="100">Nagad (Min 100)</option>
-            <option value="Rocket" data-min="200">Rocket (Min 200)</option>
+            <option value="bKash" data-base-min="100">bKash (Min 100)</option>
+            <option value="Nagad" data-base-min="100">Nagad (Min 100)</option>
+            <option value="Rocket" data-base-min="200">Rocket (Min 200)</option>
           </select>
         </div>
 
@@ -270,6 +271,9 @@
 
         <button class="btn-go" style="width:100%;padding:13px;font-size:14px;" onclick="submitWithdraw()">উইথড্র রিকোয়েস্ট করুন</button>
       </div>
+
+      <div class="sec-title"><h3>উইথড্র হিস্ট্রি</h3><span id="wdHistCnt">0টি</span></div>
+      <div id="wdHistoryCards"></div>
     </div>
 
     <!-- PROFILE -->
@@ -371,7 +375,7 @@
         { title: "ভিডিও ভিজিট #2", sec: 30, reward: 1.50 },
         { title: "পার্টনার অফার #3", sec: 25, reward: 1.25 }
       ]
-    }, JSON.parse(localStorage.getItem("adspulse_cfg_or_v3") || "{}"));
+    }, JSON.parse(localStorage.getItem("adspulse_cfg_or_v4") || "{}"));
 
     let st = Object.assign({
       balance: 0, earned: 0, adsCount: 0, withdrawCount: 0,
@@ -379,8 +383,8 @@
       bonusesClaimed: { tg: false, fb: false, tt: false },
       bonusesOpened: { tg: false, fb: false, tt: false },
       referrals: 0, referralList: [],
-      tx: [], turn: 0
-    }, JSON.parse(localStorage.getItem("adspulse_st_or_v3") || "{}"));
+      withdrawRecords: [], tx: [], turn: 0
+    }, JSON.parse(localStorage.getItem("adspulse_st_or_v4") || "{}"));
 
     st.bonusesClaimed = Object.assign({ tg: false, fb: false, tt: false }, st.bonusesClaimed || {});
     st.bonusesOpened = Object.assign({ tg: false, fb: false, tt: false }, st.bonusesOpened || {});
@@ -388,7 +392,7 @@
 
     let pay = { method: "bKash", min: 100 };
     let activeAd = null, cdLeft = 0, cdTimer = null, db = null;
-    const saveLocal = () => { localStorage.setItem("adspulse_st_or_v3", JSON.stringify(st)); render(); };
+    const saveLocal = () => { localStorage.setItem("adspulse_st_or_v4", JSON.stringify(st)); render(); };
 
     function getActiveMinWithdraw() {
       if (cfg.minWithdraw !== null && cfg.minWithdraw !== undefined && !Number.isNaN(Number(cfg.minWithdraw))) {
@@ -399,9 +403,18 @@
 
     function syncMethodSelect() {
       const sel = document.getElementById("wMethod");
-      const opt = sel.options[sel.selectedIndex];
-      pay = { method: sel.value, min: Number(opt?.dataset?.min || 100) };
+      const baseMin = Number(sel.options[sel.selectedIndex]?.dataset?.baseMin || 100);
+      pay = { method: sel.value, min: baseMin };
       render();
+    }
+
+    function refreshMethodLabels(minReq) {
+      const sel = document.getElementById("wMethod");
+      Array.from(sel.options).forEach((opt) => {
+        const val = opt.value;
+        const m = cfg.minWithdraw !== null && cfg.minWithdraw !== undefined ? minReq : Number(opt.dataset.baseMin || 100);
+        opt.textContent = `${val} (Min ${m})`;
+      });
     }
 
     async function syncUserToCloud() {
@@ -520,6 +533,16 @@
       }
       st.balance = +(st.balance - amt).toFixed(2);
       st.withdrawCount++;
+      const localItem = {
+        id: "local_" + Date.now(),
+        userId: uid,
+        method: pay.method,
+        wallet: acc,
+        amount: amt,
+        status: "pending",
+        createdAt: Date.now()
+      };
+      st.withdrawRecords.unshift(localItem);
       st.tx.unshift({ title: `${pay.method} • ${acc} • ${amt} ৳`, status: "PENDING" });
       document.getElementById("wAmt").value = ""; document.getElementById("wAcc").value = "";
       saveLocal();
@@ -527,6 +550,7 @@
         try {
           await addDoc(collection(db, "withdraws"), {
             userId: uid,
+            userName: u.first_name || "Telegram User",
             method: pay.method,
             wallet: acc,
             amount: amt,
@@ -567,6 +591,34 @@
       document.getElementById("infoModal").classList.add("open");
     }
 
+    function statusLabelBn(status) {
+      const s = String(status || "pending").toLowerCase();
+      if (s === "approved" || s === "success" || s === "completed") return { text: "সাকসেসফুল", cls: "badge-ok" };
+      if (s === "rejected" || s === "cancelled") return { text: "বাতিল", cls: "badge-bad" };
+      return { text: "পেন্ডিং", cls: "badge-ok" };
+    }
+
+    function renderWithdrawHistory() {
+      const list = Array.isArray(st.withdrawRecords) ? st.withdrawRecords : [];
+      document.getElementById("wdHistCnt").textContent = `${list.length}টি`;
+      const box = document.getElementById("wdHistoryCards");
+      if (!list.length) {
+        box.innerHTML = `<div class="card-3d wd-hist-card"><div class="wd-sub">এখনো কোনো উইথড্র হিস্ট্রি নেই।</div></div>`;
+        return;
+      }
+      box.innerHTML = list.map((w) => {
+        const stInfo = statusLabelBn(w.status);
+        return `
+          <div class="card-3d wd-hist-card">
+            <div>
+              <div class="wd-meta">${w.method || "WALLET"} • ${Number(w.amount || 0).toFixed(2)} টাকা</div>
+              <div class="wd-sub">নম্বর: ${w.wallet || "-"} • ID: ${w.userId || uid}</div>
+            </div>
+            <span class="${stInfo.cls}">${stInfo.text}</span>
+          </div>`;
+      }).join("");
+    }
+
     function render() {
       document.getElementById("topUid").textContent = u.id ? `TG ID: ${u.id}` : `TG ID: ${uid}`;
       document.getElementById("pName").textContent = u.first_name || "Telegram User";
@@ -576,6 +628,8 @@
       const minReq = getActiveMinWithdraw();
       const locked = st.todayDone >= lim;
       const days = Math.max(1, Math.floor((Date.now() - Number(st.joinedAt || Date.now())) / 86400000) + 1);
+
+      refreshMethodLabels(minReq);
 
       document.getElementById("hBal").textContent = `${st.balance.toFixed(2)} টাকা`;
       document.getElementById("wBal").textContent = `${st.balance.toFixed(2)} টাকা`;
@@ -606,7 +660,7 @@
         if (card) card.classList.toggle("pulse-bonus", !claimed);
       });
 
-      document.getElementById("homeAbout").innerHTML = `<h4>AdsPulse নিয়মাবলি</h4><ul><li>দৈনিক কোটা: ${lim}টি</li><li>মিনিমাম উইথড্র: ${minReq} টাকা</li><li>উইথড্রর জন্য রেফারেল: ${cfg.minRefs} জন</li></ul>`;
+      renderWithdrawHistory();
 
       const list = cfg.ads.length ? cfg.ads : [{ title: "ডেইলি অ্যাড", sec: 20, reward: 1 }];
       let html = "";
@@ -651,7 +705,7 @@
         if (d.referralLimit !== undefined) cfg.minRefs = Number(d.referralLimit);
         if (d.minWithdraw !== undefined && d.minWithdraw !== "") cfg.minWithdraw = Number(d.minWithdraw);
         if (d.noticeText !== undefined) cfg.noticeText = String(d.noticeText);
-        localStorage.setItem("adspulse_cfg_or_v3", JSON.stringify(cfg));
+        localStorage.setItem("adspulse_cfg_or_v4", JSON.stringify(cfg));
         render();
       });
 
@@ -669,15 +723,20 @@
 
       onSnapshot(query(collection(db, "withdraws"), where("userId", "==", uid)), (snap) => {
         if (snap.empty) return;
+        const records = [];
         const cloudTx = [];
         snap.forEach((docSnap) => {
           const w = docSnap.data();
+          records.push({ id: docSnap.id, ...w });
           cloudTx.push({
             title: `${w.method || "WALLET"} • ${w.wallet || "-"} • ${w.amount || 0} ৳`,
             status: String(w.status || "pending").toUpperCase()
           });
         });
+        records.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+        st.withdrawRecords = records;
         st.tx = cloudTx;
+        st.withdrawCount = records.length;
         saveLocal();
       });
     }
