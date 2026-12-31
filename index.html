@@ -196,7 +196,7 @@
         <div class="card-3d"><span>মোট উইথড্র</span><b id="pWdCount">0 বার</b></div>
         <div class="card-3d"><span>জয়েন দিন</span><b id="pDays">১ দিন</b></div>
       </div>
-      <div class="card-3d support-card" onclick="openSupportTelegram()"><span>💬 সাপোর্ট সিস্টেম</span><span>@TUSHAT4T7 ›</span></div>
+      <div class="card-3d support-card" onclick="openSupportTelegram()"><span>💬 সাপোর্ট সিস্টেম</span><span>›</span></div>
       <div class="card-3d menu-card" onclick="openInfoModal('referrals')"><span>👥 রেফারেল লিস্ট (<span id="pRefCnt">0</span>)</span><span>›</span></div>
       <div class="card-3d menu-card" onclick="shareRef()"><span>🔗 রেফারেল লিংক শেয়ার</span><span>›</span></div>
       <div class="card-3d menu-card" onclick="openInfoModal('history')"><span>🕘 ট্রানজেকশন হিস্ট্রি</span><span>›</span></div>
@@ -252,6 +252,7 @@
 
   <script>
     const SUPPORT_TG_USERNAME = "TUSHAT4T7";
+    const BACKEND_SYNC_URL = ""; // পরে Firebase/PHP API URL বসালে অ্যাডমিন থেকে ব্যালেন্স বাড়ানো/কমানো লাইভ সিঙ্ক হবে
 
     const tg = window.Telegram?.WebApp;
     tg?.ready(); tg?.expand();
@@ -285,6 +286,19 @@
     let pay = { method: "bKash", min: 100 };
     let activeAd = null, cdLeft = 0, cdTimer = null;
     const save = () => { localStorage.setItem("adspulse_st_or_v1", JSON.stringify(st)); render(); };
+
+    async function syncUserBalance() {
+      if (!BACKEND_SYNC_URL || !u.id) return;
+      try {
+        const res = await fetch(`${BACKEND_SYNC_URL}?uid=${encodeURIComponent(u.id)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (typeof data.balance === "number") {
+          st.balance = +data.balance.toFixed(2);
+          save();
+        }
+      } catch (_) {}
+    }
 
     function openSupportTelegram() {
       const url = `https://t.me/${SUPPORT_TG_USERNAME}`;
@@ -451,6 +465,7 @@
     }
 
     render();
+    syncUserBalance();
     showNotice(false);
   </script>
 </body>
