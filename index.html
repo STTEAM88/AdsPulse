@@ -71,6 +71,8 @@
 
     .bonus-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
     .bonus-row { padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .b-left { display: flex; align-items: center; gap: 10px; }
+    .b-ico { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; border: 1px solid var(--line); background: #fff; flex-shrink: 0; }
     .b-title { font-weight: 900; font-size: 13px; color: var(--text); }
     .b-sub { font-size: 12px; color: var(--ok); font-weight: 800; margin-top: 2px; }
     .b-actions { display: flex; gap: 6px; flex-shrink: 0; }
@@ -163,9 +165,12 @@
       <div class="sec-title"><h3>ওয়েলকাম ও ফলো বোনাস</h3><span>একবার</span></div>
       <div class="bonus-list">
         <div class="card-3d bonus-row">
-          <div>
-            <div class="b-title">Telegram চ্যানেল জয়েন</div>
-            <div class="b-sub">+30.00 টাকা বোনাস</div>
+          <div class="b-left">
+            <img class="b-ico" src="./IMG_3db8aeb6-7bc1-4d07-8811-dd719b0366f1.jpg" alt="Telegram" onerror="this.style.display='none'" />
+            <div>
+              <div class="b-title">Telegram চ্যানেল জয়েন</div>
+              <div class="b-sub">+30.00 টাকা বোনাস</div>
+            </div>
           </div>
           <div class="b-actions">
             <button class="btn-link" onclick="openBonusLink('tg')">জয়েন</button>
@@ -174,9 +179,12 @@
         </div>
 
         <div class="card-3d bonus-row">
-          <div>
-            <div class="b-title">Facebook পেজ ফলো</div>
-            <div class="b-sub">+30.00 টাকা বোনাস</div>
+          <div class="b-left">
+            <img class="b-ico" src="./IMG_afbe65c6-f23f-4c56-a349-3184fdea0df4.jpg" alt="Facebook" onerror="this.style.display='none'" />
+            <div>
+              <div class="b-title">Facebook পেজ ফলো</div>
+              <div class="b-sub">+30.00 টাকা বোনাস</div>
+            </div>
           </div>
           <div class="b-actions">
             <button class="btn-link" onclick="openBonusLink('fb')">ফলো</button>
@@ -185,9 +193,12 @@
         </div>
 
         <div class="card-3d bonus-row">
-          <div>
-            <div class="b-title">TikTok আইডি ফলো (@adspulse_official)</div>
-            <div class="b-sub">+20.00 টাকা বোনাস</div>
+          <div class="b-left">
+            <img class="b-ico" src="./IMG_d29d945e-fbe2-4a8a-a744-08b3f060238f.png" alt="TikTok" onerror="this.style.display='none'" />
+            <div>
+              <div class="b-title">TikTok আইডি ফলো (@adspulse_bd)</div>
+              <div class="b-sub">+20.00 টাকা বোনাস</div>
+            </div>
           </div>
           <div class="b-actions">
             <button class="btn-link" onclick="openBonusLink('tt')">ফলো</button>
@@ -306,7 +317,7 @@
     const BONUS_ITEMS = {
       tg: { title: "Telegram চ্যানেল বোনাস", reward: 30, url: "https://t.me/adspulseofficial" },
       fb: { title: "Facebook পেজ বোনাস", reward: 30, url: "https://www.facebook.com/share/1Cn6idYKi3/" },
-      tt: { title: "TikTok ফলো বোনাস", reward: 20, url: "https://www.tiktok.com/@adspulse_official" }
+      tt: { title: "TikTok ফলো বোনাস", reward: 20, url: "https://www.tiktok.com/@adspulse_bd" }
     };
 
     const tg = window.Telegram?.WebApp;
@@ -329,7 +340,7 @@
         { title: "ভিডিও ভিজিট #2", sec: 30, reward: 1.50 },
         { title: "পার্টনার অফার #3", sec: 25, reward: 1.25 }
       ]
-    }, JSON.parse(localStorage.getItem("adspulse_cfg_or_v1") || "{}"));
+    }, JSON.parse(localStorage.getItem("adspulse_cfg_or_v2") || "{}"));
 
     let st = Object.assign({
       balance: 0, earned: 0, adsCount: 0, withdrawCount: 0,
@@ -338,7 +349,7 @@
       bonusesOpened: { tg: false, fb: false, tt: false },
       referrals: 0, referralList: [],
       tx: [], turn: 0, noticeDismissedDay: ""
-    }, JSON.parse(localStorage.getItem("adspulse_st_or_v1") || "{}"));
+    }, JSON.parse(localStorage.getItem("adspulse_st_or_v2") || "{}"));
 
     st.bonusesClaimed = Object.assign({ tg: false, fb: false, tt: false }, st.bonusesClaimed || {});
     st.bonusesOpened = Object.assign({ tg: false, fb: false, tt: false }, st.bonusesOpened || {});
@@ -346,7 +357,7 @@
 
     let pay = { method: "bKash", min: 100 };
     let activeAd = null, cdLeft = 0, cdTimer = null, db = null;
-    const saveLocal = () => { localStorage.setItem("adspulse_st_or_v1", JSON.stringify(st)); render(); };
+    const saveLocal = () => { localStorage.setItem("adspulse_st_or_v2", JSON.stringify(st)); render(); };
 
     async function syncUserToCloud() {
       if (!db) return;
@@ -602,7 +613,7 @@
         if (d.referralLimit !== undefined) cfg.minRefs = Number(d.referralLimit);
         if (d.minWithdraw !== undefined) cfg.minWithdraw = Number(d.minWithdraw);
         if (d.noticeText) cfg.noticeText = String(d.noticeText);
-        localStorage.setItem("adspulse_cfg_or_v1", JSON.stringify(cfg));
+        localStorage.setItem("adspulse_cfg_or_v2", JSON.stringify(cfg));
         render();
       });
 
