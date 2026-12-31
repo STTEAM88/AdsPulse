@@ -1,34 +1,51 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AdsPulse Admin</title>
   <style>
-    body { font-family: Arial, sans-serif; background: #0d1117; color: #e6edf3; margin: 0; padding: 20px; }
-    .card { max-width: 680px; margin: 0 auto 20px; background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 18px; }
-    h2, h3 { margin: 0 0 12px; }
-    label { display: block; font-size: 13px; color: #9da7b3; margin-top: 10px; }
-    input, textarea, select { width: 100%; box-sizing: border-box; margin-top: 6px; padding: 10px; border-radius: 8px; border: 1px solid #30363d; background: #0d1117; color: #fff; }
-    button { margin-top: 14px; padding: 10px 16px; border: 0; border-radius: 8px; background: #238636; color: #fff; font-weight: 600; cursor: pointer; }
-    button.secondary { background: #1f6feb; margin-left: 8px; }
-    .status { margin-top: 10px; font-size: 14px; color: #58a6ff; }
-    .item { border-top: 1px solid #30363d; padding: 10px 0; font-size: 14px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .row button { margin-top: 0; }
+    :root {
+      --bg: #fffaf5;
+      --card: #ffffff;
+      --or: #f97316;
+      --or-deep: #c2410c;
+      --or-soft: #ffedd5;
+      --line: #fed7aa;
+      --text: #1f2937;
+      --muted: #6b7280;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: radial-gradient(circle at top, #ffedd5 0%, var(--bg) 58%); color: var(--text); }
+    .card { max-width: 680px; margin: 0 auto 16px; background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 18px; box-shadow: 0 12px 24px rgba(194,65,12,0.08); }
+    h2, h3 { margin: 0 0 12px; color: var(--or-deep); }
+    label { display: block; font-size: 12px; font-weight: 800; color: var(--muted); margin-top: 10px; }
+    input, textarea { width: 100%; margin-top: 6px; padding: 11px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff7ed; color: var(--text); font-size: 14px; font-weight: 700; }
+    button { margin-top: 12px; padding: 11px 16px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #fb923c, var(--or-deep)); color: #fff; font-weight: 900; cursor: pointer; }
+    .status { margin-top: 10px; font-size: 13px; font-weight: 800; color: #059669; }
+    .wd-card { border: 1.5px solid var(--line); background: #fff7ed; border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+    .wd-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .wd-title { font-weight: 900; font-size: 14px; }
+    .wd-sub { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 700; }
+    .pill-ok { background: #dcfce7; color: #059669; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 900; }
+    .pill-bad { background: #fee2e2; color: #dc2626; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 900; }
+    .pill-pend { background: #ffedd5; color: #c2410c; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 900; }
+    .actions { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-app { background: #059669; margin-top: 0; }
+    .btn-rej { background: #dc2626; margin-top: 0; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h2>AdsPulse Admin Panel (Firestore)</h2>
+    <h2>AdsPulse Admin Control</h2>
     <label>Daily Ad Quota</label>
-    <input id="dailyQuota" type="number" value="20" />
+    <input id="dailyQuota" type="number" value="100" />
 
     <label>Referral Limit</label>
-    <input id="referralLimit" type="number" value="10" />
+    <input id="referralLimit" type="number" value="0" />
 
-    <label>Minimum Withdraw</label>
-    <input id="minWithdraw" type="number" value="1000" />
+    <label>Minimum Withdraw (টাকা)</label>
+    <input id="minWithdraw" type="number" value="50" />
 
     <label>Welcome / Notice Banner</label>
     <textarea id="noticeText" rows="2" placeholder="Live notice for users..."></textarea>
@@ -66,11 +83,6 @@
     const userStatus = document.getElementById("userStatus");
     const withdrawList = document.getElementById("withdrawList");
 
-    if (!cfg || !cfg.apiKey) {
-      configStatus.textContent = "firebase-config.js missing or invalid.";
-      throw new Error("Missing firebase config");
-    }
-
     const app = initializeApp(cfg);
     const db = getFirestore(app);
 
@@ -92,37 +104,22 @@
 
     document.getElementById("saveConfigBtn").addEventListener("click", async () => {
       configStatus.textContent = "Saving...";
-      try {
-        await setDoc(doc(db, "config", "main"), {
-          dailyQuota: Number(quotaEl.value || 0),
-          referralLimit: Number(refEl.value || 0),
-          minWithdraw: Number(minEl.value || 0),
-          noticeText: noticeEl.value.trim(),
-          updatedAt: Date.now()
-        }, { merge: true });
-        configStatus.textContent = "Saved to Firestore (config/main).";
-      } catch (e) {
-        configStatus.textContent = "Error: " + e.message;
-      }
+      await setDoc(doc(db, "config", "main"), {
+        dailyQuota: Number(quotaEl.value || 0),
+        referralLimit: Number(refEl.value || 0),
+        minWithdraw: Number(minEl.value || 0),
+        noticeText: noticeEl.value.trim(),
+        updatedAt: Date.now()
+      }, { merge: true });
+      configStatus.textContent = "Saved to Firestore (config/main).";
     });
 
     document.getElementById("saveUserBtn").addEventListener("click", async () => {
       const uid = document.getElementById("userIdInput").value.trim();
       const bal = Number(document.getElementById("userBalanceInput").value || 0);
-      if (!uid) {
-        userStatus.textContent = "Enter Telegram User ID.";
-        return;
-      }
-      userStatus.textContent = "Updating...";
-      try {
-        await setDoc(doc(db, "users", uid), {
-          balance: bal,
-          updatedAt: Date.now()
-        }, { merge: true });
-        userStatus.textContent = `Updated users/${uid} balance to ${bal}.`;
-      } catch (e) {
-        userStatus.textContent = "Error: " + e.message;
-      }
+      if (!uid) return (userStatus.textContent = "Enter Telegram User ID.");
+      await setDoc(doc(db, "users", uid), { balance: bal, updatedAt: Date.now() }, { merge: true });
+      userStatus.textContent = `Updated users/${uid} balance to ${bal}.`;
     });
 
     onSnapshot(collection(db, "withdraws"), (snap) => {
@@ -130,31 +127,43 @@
         withdrawList.textContent = "No withdraw requests yet.";
         return;
       }
+      const items = [];
+      snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+      items.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+
       withdrawList.innerHTML = "";
-      snap.forEach((d) => {
-        const w = d.data();
+      items.forEach((w) => {
+        const status = String(w.status || "pending").toLowerCase();
+        const pillClass = status === "approved" ? "pill-ok" : (status === "rejected" ? "pill-bad" : "pill-pend");
+        const pillText = status === "approved" ? "Approved" : (status === "rejected" ? "Rejected" : "Pending");
+
         const div = document.createElement("div");
-        div.className = "item";
+        div.className = "wd-card";
         div.innerHTML = `
-          <div><b>ID:</b> ${d.id} | <b>User:</b> ${w.userId || "-"} | <b>Amount:</b> ${w.amount || 0} | <b>Status:</b> ${w.status || "pending"}</div>
-          <div class="row">
-            <button data-id="${d.id}" data-status="approved">Approve</button>
-            <button class="secondary" data-id="${d.id}" data-status="rejected">Reject</button>
+          <div class="wd-top">
+            <div class="wd-title">${w.method || "WALLET"} • ${Number(w.amount || 0)} টাকা</div>
+            <span class="${pillClass}">${pillText}</span>
+          </div>
+          <div class="wd-sub">User ID: ${w.userId || "-"} | Name: ${w.userName || "-"} | Number: ${w.wallet || "-"}</div>
+          <div class="actions">
+            ${status === "pending" ? `
+              <button class="btn-app" data-id="${w.id}" data-status="approved">Approve</button>
+              <button class="btn-rej" data-id="${w.id}" data-status="rejected">Reject</button>
+            ` : ""}
           </div>
         `;
         withdrawList.appendChild(div);
       });
 
-      withdrawList.querySelectorAll("button").forEach((btn) => {
+      withdrawList.querySelectorAll("button[data-status]").forEach((btn) => {
         btn.addEventListener("click", async () => {
+          btn.disabled = true;
           await updateDoc(doc(db, "withdraws", btn.dataset.id), {
             status: btn.dataset.status,
             updatedAt: Date.now()
           });
         });
       });
-    }, (err) => {
-      withdrawList.textContent = "Error loading withdraws: " + err.message;
     });
 
     loadConfig();
