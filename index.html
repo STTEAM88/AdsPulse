@@ -3,359 +3,301 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NetCard — Task & Ad Cards</title>
+  <title>NetCard — Task & Ad App</title>
   <style>
     :root {
-      --bg: #f6f7fb;
+      --blue: #1d4ed8;
+      --blue-2: #2563eb;
+      --bg: #f3f6fb;
       --card: #ffffff;
-      --primary: #5b21b6;
-      --primary-2: #7c3aed;
       --text: #0f172a;
       --muted: #64748b;
-      --ok: #16a34a;
-      --warn: #d97706;
       --line: #e2e8f0;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 78px; }
     .topbar {
-      position: sticky; top: 0; z-index: 10;
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
-      color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+      background: #fff; padding: 14px 16px; font-weight: 800; font-size: 16px;
+      border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10;
     }
-    .brand { font-weight: 800; letter-spacing: 0.4px; font-size: 18px; }
-    .chip-btn {
-      background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3);
-      color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 12px; cursor: pointer;
+    .wrap { max-width: 480px; margin: 0 auto; padding: 14px; }
+    .banner {
+      background: linear-gradient(135deg, #0f172a, #1d4ed8); color: #fff;
+      border-radius: 16px; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .wrap { max-width: 520px; margin: 0 auto; padding: 14px; }
-    .balance-card {
-      background: linear-gradient(135deg, #3b0764, #5b21b6);
-      color: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 10px 24px rgba(59,7,100,0.18);
+    .badge { background: rgba(255,255,255,0.16); padding: 8px 12px; border-radius: 12px; text-align: right; font-weight: 800; font-size: 13px; }
+    .wallet-box {
+      background: linear-gradient(135deg, var(--blue-2), var(--blue)); color: #fff;
+      border-radius: 18px; padding: 18px; margin-top: 12px;
     }
-    .bal-label { font-size: 12px; opacity: 0.85; }
-    .bal-num { font-size: 30px; font-weight: 800; margin: 4px 0 12px; }
-    .row { display: flex; gap: 10px; }
-    .btn {
-      flex: 1; border: 0; border-radius: 12px; padding: 11px 12px; font-weight: 700; cursor: pointer; font-size: 14px;
+    .wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .w-label { font-size: 11px; opacity: 0.85; letter-spacing: 0.4px; }
+    .w-val { font-size: 28px; font-weight: 900; margin: 4px 0; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; text-align: center; }
+    .stat b { font-size: 18px; display: block; }
+    .stat span { font-size: 11px; color: var(--muted); }
+    .section-title { font-weight: 800; font-size: 15px; margin: 16px 0 10px; }
+    .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .slot-card {
+      background: linear-gradient(160deg, #2563eb, #1e3a8a); color: #fff;
+      border-radius: 16px; padding: 16px; cursor: pointer; position: relative; min-height: 132px;
+      display: flex; flex-direction: column; justify-content: space-between;
     }
-    .btn-light { background: #fff; color: var(--primary); }
-    .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; }
-    .section-title { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 10px; }
-    .section-title h3 { margin: 0; font-size: 15px; }
-    .muted { color: var(--muted); font-size: 12px; }
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .ad-card {
-      background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
-      cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-    .ad-card:active { transform: scale(0.98); }
-    .ad-card.locked { opacity: 0.58; cursor: not-allowed; }
-    .thumb {
-      height: 86px; background: #ede9fe; display: flex; align-items: center; justify-content: center;
-      font-weight: 800; color: var(--primary); font-size: 13px; padding: 8px; text-align: center;
-      background-size: cover; background-position: center;
-    }
-    .ad-body { padding: 10px 12px 12px; }
-    .ad-name { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
-    .meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
-    .reward { color: var(--ok); font-weight: 800; }
-    .panel {
-      background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-top: 10px;
-    }
-    input, select {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; margin-top: 6px; margin-bottom: 10px; font-size: 14px;
-    }
-    .bottom-nav {
+    .slot-card.locked { opacity: 0.55; cursor: not-allowed; }
+    .slot-tag { font-size: 11px; background: rgba(255,255,255,0.18); padding: 3px 8px; border-radius: 999px; width: fit-content; }
+    .play-circle { width: 42px; height: 42px; border-radius: 50%; background: #fff; color: var(--blue); display: grid; place-items: center; font-weight: 900; margin: 8px auto; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-top: 12px; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; margin: 6px 0 10px; font-size: 14px; }
+    .btn { width: 100%; border: 0; border-radius: 12px; padding: 12px; font-weight: 800; cursor: pointer; background: var(--blue); color: #fff; }
+    .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--line);
-      display: flex; justify-content: space-around; padding: 8px 6px; z-index: 10;
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px; z-index: 10;
     }
-    .nav-btn {
-      background: none; border: 0; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; padding: 6px 10px;
-    }
-    .nav-btn.active { color: var(--primary); }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.65); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 30;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal { background: #fff; border-radius: 18px; padding: 18px; width: 100%; max-width: 380px; }
-    .timer { font-size: 36px; font-weight: 900; text-align: center; color: var(--primary); margin: 12px 0; }
-    .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; background: #f1f5f9; color: var(--text); }
+    .nav button { background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 700; padding: 6px 2px; cursor: pointer; }
+    .nav button.active { color: var(--blue); }
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.7); display: none; place-items: center; padding: 16px; z-index: 30; }
+    .modal-bg.open { display: grid; }
+    .modal { background: #fff; border-radius: 18px; padding: 18px; width: 100%; max-width: 360px; text-align: center; }
+    .timer { font-size: 36px; font-weight: 900; color: var(--blue); margin: 10px 0; }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="brand" id="appTitle">NetCard</div>
-    <button class="chip-btn" onclick="openTab('admin')">Panel</button>
-  </div>
+  <div class="topbar" id="appName">NetCard</div>
 
   <div class="wrap">
-    <!-- HOME / CARDS -->
-    <div id="tab-home">
-      <div class="balance-card">
-        <div class="bal-label">AVAILABLE BALANCE</div>
-        <div class="bal-num" id="balanceText">৳0.00</div>
-        <div class="row">
-          <button class="btn btn-light" onclick="openTab('cards')">কাজ করুন</button>
-          <button class="btn btn-ghost" onclick="openTab('wallet')">টাকা তুলুন</button>
+    <!-- HOME -->
+    <div id="view-home">
+      <div class="banner">
+        <div>
+          <div style="font-weight:800;font-size:15px;">অ্যাড দেখুন, কয়েন জমান</div>
+          <div style="font-size:12px;opacity:0.85;">ডেইলি লিমিট শেষ হলে অটো লক হবে</div>
+        </div>
+        <div class="badge" id="rateBadge">100 Coins = ৳2.00</div>
+      </div>
+
+      <div class="wallet-box">
+        <div class="wallet-grid">
+          <div>
+            <div class="w-label">YOUR COINS</div>
+            <div class="w-val" id="coinsVal">0</div>
+            <div style="font-size:12px;opacity:0.9;" id="coinEq">≈ ৳0.00</div>
+          </div>
+          <div>
+            <div class="w-label">BDT BALANCE</div>
+            <div class="w-val" id="bdtVal">৳0.00</div>
+            <div style="font-size:12px;opacity:0.9;">Withdrawable</div>
+          </div>
         </div>
       </div>
 
-      <div class="section-title">
-        <h3>আজকের কার্ড</h3>
-        <span class="muted" id="resetInfo">24h রিসেট লক সক্রিয়</span>
+      <div class="stats">
+        <div class="stat"><b id="stTotal">0</b><span>Ads Watched</span></div>
+        <div class="stat"><b id="stToday">0/30</b><span>Today's Ads</span></div>
+        <div class="stat"><b id="stRef">0</b><span>Referrals</span></div>
       </div>
-      <div class="grid" id="cardsGrid"></div>
+
+      <div class="section-title">Today's Task</div>
+      <div class="slots" id="slotsGrid"></div>
     </div>
 
-    <!-- WALLET -->
-    <div id="tab-wallet" style="display:none;">
+    <!-- INVITE -->
+    <div id="view-invite" style="display:none;">
       <div class="panel">
-        <h3 style="margin-top:0;">Wallet & Withdraw</h3>
-        <div class="muted" id="activeMethodsText">সক্রিয় মেথড: bKash, Nagad</div>
-        <label>মেথড</label>
-        <select id="withdrawMethod"></select>
-        <label>অ্যাকাউন্ট / নম্বর</label>
-        <input id="withdrawAcc" placeholder="01XXXXXXXXX" />
-        <label>পরিমাণ</label>
-        <input id="withdrawAmt" type="number" placeholder="100" />
-        <button class="btn" style="background:var(--primary);color:#fff;width:100%;" onclick="submitWithdraw()">রিকোয়েস্ট পাঠান</button>
-        <div id="txList" style="margin-top:14px;"></div>
+        <h3 style="margin:0 0 6px;">Invite Friends</h3>
+        <div style="font-size:13px;color:var(--muted);">উইথড্র আনলক করতে কমপক্ষে <b>৫ জন রেফারেল</b> লাগবে।</div>
+        <input id="refLink" readonly />
+        <button class="btn" onclick="copyRef()">রেফার লিংক কপি করুন</button>
+        <div style="margin-top:12px;font-size:13px;">বর্তমান রেফারেল: <b id="refCountText">0 / 5</b></div>
+        <button class="btn" style="margin-top:8px;background:#0f172a;" onclick="simRef()">ডেমো রেফার +1 (টেস্ট)</button>
       </div>
     </div>
 
-    <!-- ADMIN / CONTROL (DEMO) -->
-    <div id="tab-admin" style="display:none;">
+    <!-- LEADERBOARD -->
+    <div id="view-leader" style="display:none;">
       <div class="panel">
-        <h3 style="margin-top:0;">Control Settings (Local Preview)</h3>
-        <label>অ্যাপের নাম</label>
-        <input id="cfgAppName" />
-        <label>সক্রিয় Withdraw মেথড (কমা দিয়ে)</label>
-        <input id="cfgMethods" placeholder="bKash, Nagad, Rocket" />
-        <div class="row">
-          <div style="flex:1;">
-            <label>Pool A লিংক (কমা দিয়ে)</label>
-            <input id="cfgPoolA" placeholder="https://example.com/a1, https://example.com/a2" />
-          </div>
-          <div style="flex:1;">
-            <label>Pool B লিংক (কমা দিয়ে)</label>
-            <input id="cfgPoolB" placeholder="https://example.com/b1, https://example.com/b2" />
-          </div>
-        </div>
-        <button class="btn" style="background:var(--primary);color:#fff;width:100%;" onclick="saveConfig()">সেভ করুন</button>
+        <h3 style="margin:0 0 10px;">Top Earners</h3>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);"><span>1. @top_user_1</span><b>1,250 Coins</b></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);"><span>2. @top_user_2</span><b>980 Coins</b></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;"><span>3. You</span><b id="lbSelf">0 Coins</b></div>
       </div>
+    </div>
 
+    <!-- WITHDRAW -->
+    <div id="view-withdraw" style="display:none;">
       <div class="panel">
-        <h3 style="margin-top:0;">নতুন কার্ড / নাম ও রেট বদলানো</h3>
-        <label>কার্ডের নাম</label>
-        <input id="newCardName" placeholder="যেমন: Fast Ad 20s" />
-        <label>ছবির URL (ঐচ্ছিক)</label>
-        <input id="newCardImg" placeholder="https://..." />
-        <div class="row">
-          <div style="flex:1;">
-            <label>সময় (সেকেন্ড)</label>
-            <select id="newCardSec">
-              <option value="20">20s</option>
-              <option value="30">30s</option>
-              <option value="60">60s</option>
-            </select>
-          </div>
-          <div style="flex:1;">
-            <label>রেট (৳)</label>
-            <input id="newCardReward" type="number" value="5" />
-          </div>
-          <div style="flex:1;">
-            <label>ডেইলি লিমিট</label>
-            <input id="newCardLimit" type="number" value="5" />
-          </div>
-        </div>
-        <button class="btn" style="background:var(--ok);color:#fff;width:100%;" onclick="addCard()">কার্ড যোগ করুন</button>
+        <h3 style="margin:0 0 6px;">Withdraw</h3>
+        <div id="lockNotice" style="font-size:13px;color:#b91c1c;margin-bottom:10px;"></div>
+        <label style="font-size:13px;">Method</label>
+        <select id="wMethod"></select>
+        <label style="font-size:13px;">Account / Number</label>
+        <input id="wAcc" placeholder="01XXXXXXXXX" />
+        <label style="font-size:13px;">Amount (BDT)</label>
+        <input id="wAmt" type="number" placeholder="100" />
+        <button class="btn" id="wBtn" onclick="sendWithdraw()">Submit Request</button>
+        <div id="wHistory" style="margin-top:12px;font-size:12px;color:var(--muted);"></div>
       </div>
     </div>
   </div>
 
   <!-- TIMER MODAL -->
-  <div class="modal-backdrop" id="timerModal">
+  <div class="modal-bg" id="modal">
     <div class="modal">
-      <div class="pill" id="modalBadge">20s Lock</div>
-      <h3 id="modalTitle" style="margin:8px 0 4px;"></h3>
-      <div class="muted">লিংক খুলেছে। সময় শেষ না হলে ব্যালেন্স যোগ হবে না।</div>
-      <div class="timer" id="timerCount">20s</div>
-      <button class="btn" id="claimBtn" disabled style="background:#94a3b8;color:#fff;width:100%;" onclick="claimReward()">অপেক্ষা করুন...</button>
-      <button class="btn" style="background:#f1f5f9;color:#0f172a;width:100%;margin-top:8px;" onclick="closeModal()">বাতিল</button>
+      <div id="mSlot" style="font-weight:800;color:var(--muted);">SLOT 01</div>
+      <div class="timer" id="mTimer">20s</div>
+      <div style="font-size:13px;color:var(--muted);">লিংক খুলেছে। সময় শেষ হলে কয়েন যোগ হবে।</div>
+      <button class="btn" id="mClaim" disabled style="margin-top:12px;" onclick="claim()">Claim Coins</button>
+      <button class="btn" style="margin-top:8px;background:#e2e8f0;color:#0f172a;" onclick="closeModal()">Cancel</button>
     </div>
   </div>
 
-  <div class="bottom-nav">
-    <button class="nav-btn active" id="nav-home" onclick="openTab('home')">Home</button>
-    <button class="nav-btn" id="nav-cards" onclick="openTab('cards')">Cards</button>
-    <button class="nav-btn" id="nav-wallet" onclick="openTab('wallet')">Wallet</button>
+  <div class="nav">
+    <button class="active" id="n-home" onclick="go('home')">Home</button>
+    <button id="n-slots" onclick="go('home', true)">Task</button>
+    <button id="n-invite" onclick="go('invite')">Invite</button>
+    <button id="n-leader" onclick="go('leader')">Leaderboard</button>
+    <button id="n-withdraw" onclick="go('withdraw')">Withdraw</button>
   </div>
 
   <script>
-    const KEY = "netcard_demo_v1";
-    const defaultState = {
+    const KEY = "netcard_user_v2";
+    const defaultCfg = {
       appName: "NetCard",
-      balance: 0,
+      coinsPerUnit: 100,
+      bdtPerUnit: 2,
+      dailyLimit: 30,
+      minWithdraw: 100,
+      minReferrals: 5,
       methods: ["bKash", "Nagad"],
       poolA: [],
       poolB: [],
-      turn: 0,
-      tx: [],
-      cards: [
-        { id: 1, name: "Quick Ad Card", sec: 20, reward: 5, limit: 5, done: 0, img: "" },
-        { id: 2, name: "Boost View Card", sec: 30, reward: 10, limit: 3, done: 0, img: "" },
-        { id: 3, name: "Deep Watch Card", sec: 60, reward: 20, limit: 2, done: 0, img: "" },
-        { id: 4, name: "Daily Bonus Card", sec: 20, reward: 6, limit: 4, done: 0, img: "" }
+      slots: [
+        { id: 1, title: "SLOT 01", sec: 20, coins: 10 },
+        { id: 2, title: "SLOT 02", sec: 30, coins: 20 }
       ]
     };
+    const cfg = Object.assign({}, defaultCfg, JSON.parse(localStorage.getItem("netcard_cfg_v2") || "{}"));
+    let u = Object.assign({
+      coins: 510, bdt: 0, totalAds: 1, todayAds: 1, referrals: 0, turn: 0, reqs: []
+    }, JSON.parse(localStorage.getItem(KEY) || "{}"));
 
-    let state = JSON.parse(localStorage.getItem(KEY) || "null") || defaultState;
-    let activeCard = null, timerId = null, leftSec = 0;
+    let curSlot = null, left = 0, iv = null;
 
-    function save() { localStorage.setItem(KEY, JSON.stringify(state)); render(); }
+    function save() { localStorage.setItem(KEY, JSON.stringify(u)); render(); }
 
-    function openTab(tab) {
-      document.getElementById("tab-home").style.display = (tab === "home" || tab === "cards") ? "block" : "none";
-      document.getElementById("tab-wallet").style.display = tab === "wallet" ? "block" : "none";
-      document.getElementById("tab-admin").style.display = tab === "admin" ? "block" : "none";
-      ["home", "cards", "wallet"].forEach(t => {
-        document.getElementById("nav-" + t)?.classList.toggle("active", t === tab);
+    function go(tab, scroll) {
+      ["home", "invite", "leader", "withdraw"].forEach(t => {
+        document.getElementById("view-" + t).style.display = t === tab ? "block" : "none";
       });
-      if (tab === "cards") document.getElementById("cardsGrid").scrollIntoView({ behavior: "smooth" });
+      ["home", "invite", "leader", "withdraw"].forEach(t => {
+        document.getElementById("n-" + t)?.classList.toggle("active", t === tab);
+      });
+      if (scroll) document.getElementById("slotsGrid").scrollIntoView({ behavior: "smooth" });
     }
 
-    function nextLink() {
-      const useA = state.turn % 2 === 0;
-      state.turn++;
-      const pool = useA ? state.poolA : state.poolB;
-      const fallback = !useA ? state.poolA : state.poolB;
-      const list = pool.length ? pool : fallback;
-      return list.length ? list[state.turn % list.length] : "about:blank";
+    function pickLink() {
+      const pool = (u.turn % 2 === 0 ? cfg.poolA : cfg.poolB);
+      const alt = (u.turn % 2 === 0 ? cfg.poolB : cfg.poolA);
+      u.turn++;
+      const list = pool.length ? pool : alt;
+      return list.length ? list[u.turn % list.length] : "";
     }
 
-    function startCard(id) {
-      const c = state.cards.find(x => x.id === id);
-      if (!c || c.done >= c.limit) return;
-      activeCard = c;
-      leftSec = c.sec;
-      const url = nextLink();
-      if (url !== "about:blank") window.open(url, "_blank", "noopener,noreferrer");
-      document.getElementById("modalTitle").textContent = c.name;
-      document.getElementById("modalBadge").textContent = `${c.sec}s • +৳${c.reward}`;
-      const btn = document.getElementById("claimBtn");
+    function openSlot(id) {
+      if (u.todayAds >= cfg.dailyLimit) return;
+      const s = cfg.slots.find(x => x.id === id);
+      if (!s) return;
+      curSlot = s;
+      left = s.sec;
+      const url = pickLink();
+      if (url) window.open(url, "_blank", "noopener,noreferrer");
+      document.getElementById("mSlot").textContent = `${s.title} • +${s.coins} Coins`;
+      document.getElementById("mTimer").textContent = `${left}s`;
+      const btn = document.getElementById("mClaim");
       btn.disabled = true;
-      btn.style.background = "#94a3b8";
-      btn.textContent = "অপেক্ষা করুন...";
-      document.getElementById("timerModal").classList.add("open");
-      clearInterval(timerId);
-      updateTimerUI();
-      timerId = setInterval(() => {
-        leftSec--;
-        updateTimerUI();
-        if (leftSec <= 0) {
-          clearInterval(timerId);
+      btn.textContent = "Wait...";
+      document.getElementById("modal").classList.add("open");
+      clearInterval(iv);
+      iv = setInterval(() => {
+        left--;
+        document.getElementById("mTimer").textContent = `${Math.max(0, left)}s`;
+        if (left <= 0) {
+          clearInterval(iv);
           btn.disabled = false;
-          btn.style.background = "#16a34a";
-          btn.textContent = `৳${c.reward} Claim করুন`;
+          btn.textContent = `Claim +${s.coins} Coins`;
         }
       }, 1000);
     }
 
-    function updateTimerUI() {
-      document.getElementById("timerCount").textContent = `${Math.max(0, leftSec)}s`;
-    }
+    function closeModal() { clearInterval(iv); document.getElementById("modal").classList.remove("open"); }
 
-    function claimReward() {
-      if (!activeCard || leftSec > 0) return;
-      activeCard.done++;
-      state.balance = Number((state.balance + Number(activeCard.reward)).toFixed(2));
-      state.tx.unshift({ type: "EARN", text: `${activeCard.name} (+৳${activeCard.reward})`, time: new Date().toLocaleTimeString() });
+    function claim() {
+      if (!curSlot || left > 0) return;
+      u.coins += Number(curSlot.coins);
+      u.totalAds++;
+      u.todayAds++;
       closeModal();
       save();
     }
 
-    function closeModal() {
-      clearInterval(timerId);
-      activeCard = null;
-      document.getElementById("timerModal").classList.remove("open");
+    function copyRef() {
+      const el = document.getElementById("refLink");
+      el.select();
+      navigator.clipboard?.writeText(el.value);
+      alert("Copied");
     }
 
-    function saveConfig() {
-      state.appName = document.getElementById("cfgAppName").value.trim() || "NetCard";
-      state.methods = document.getElementById("cfgMethods").value.split(",").map(s => s.trim()).filter(Boolean);
-      state.poolA = document.getElementById("cfgPoolA").value.split(",").map(s => s.trim()).filter(Boolean);
-      state.poolB = document.getElementById("cfgPoolB").value.split(",").map(s => s.trim()).filter(Boolean);
-      save();
-      alert("সেভ হয়েছে");
-    }
+    function simRef() { u.referrals++; save(); }
 
-    function addCard() {
-      const name = document.getElementById("newCardName").value.trim();
-      if (!name) return;
-      state.cards.push({
-        id: Date.now(),
-        name,
-        img: document.getElementById("newCardImg").value.trim(),
-        sec: Number(document.getElementById("newCardSec").value),
-        reward: Number(document.getElementById("newCardReward").value || 1),
-        limit: Number(document.getElementById("newCardLimit").value || 1),
-        done: 0
-      });
-      document.getElementById("newCardName").value = "";
+    function sendWithdraw() {
+      const unlocked = u.referrals >= cfg.minReferrals;
+      const amt = Number(document.getElementById("wAmt").value);
+      const acc = document.getElementById("wAcc").value.trim();
+      const method = document.getElementById("wMethod").value;
+      if (!unlocked) return alert(`কমপক্ষে ${cfg.minReferrals} জন রেফারেল লাগবে`);
+      if (!acc || !amt || amt < cfg.minWithdraw || amt > u.bdt) return alert(`মিনিমাম ৳${cfg.minWithdraw} এবং ব্যালেন্স চেক করো`);
+      u.bdt = Number((u.bdt - amt).toFixed(2));
+      u.reqs.unshift(`${method} • ${acc} • ৳${amt} (Pending)`);
+      document.getElementById("wAmt").value = "";
       save();
-    }
-
-    function submitWithdraw() {
-      const method = document.getElementById("withdrawMethod").value;
-      const acc = document.getElementById("withdrawAcc").value.trim();
-      const amt = Number(document.getElementById("withdrawAmt").value);
-      if (!acc || !amt || amt <= 0 || amt > state.balance) return alert("সঠিক তথ্য বা ব্যালেন্স চেক করো");
-      state.balance = Number((state.balance - amt).toFixed(2));
-      state.tx.unshift({ type: "PENDING", text: `${method} • ${acc} • ৳${amt}`, time: new Date().toLocaleTimeString() });
-      document.getElementById("withdrawAcc").value = "";
-      document.getElementById("withdrawAmt").value = "";
-      save();
-      alert("রিকোয়েস্ট জমা হয়েছে");
+      alert("Request submitted");
     }
 
     function render() {
-      document.getElementById("appTitle").textContent = state.appName;
-      document.title = `${state.appName} — Task & Ad Cards`;
-      document.getElementById("balanceText").textContent = `৳${state.balance.toFixed(2)}`;
+      document.getElementById("appName").textContent = cfg.appName;
+      document.getElementById("rateBadge").textContent = `${cfg.coinsPerUnit} Coins = ৳${cfg.bdtPerUnit.toFixed(2)}`;
+      document.getElementById("coinsVal").textContent = u.coins;
+      const eq = (u.coins / cfg.coinsPerUnit) * cfg.bdtPerUnit;
+      document.getElementById("coinEq").textContent = `≈ ৳${eq.toFixed(2)}`;
+      document.getElementById("bdtVal").textContent = `৳${u.bdt.toFixed(2)}`;
+      document.getElementById("stTotal").textContent = u.totalAds;
+      document.getElementById("stToday").textContent = `${u.todayAds}/${cfg.dailyLimit}`;
+      document.getElementById("stRef").textContent = u.referrals;
+      document.getElementById("lbSelf").textContent = `${u.coins} Coins`;
 
-      const grid = document.getElementById("cardsGrid");
-      grid.innerHTML = state.cards.map(c => {
-        const locked = c.done >= c.limit;
-        const bgStyle = c.img ? `style="background-image:url('${c.img}');color:#fff;text-shadow:0 1px 6px rgba(0,0,0,0.7);"` : "";
-        return `
-          <div class="ad-card ${locked ? "locked" : ""}" onclick="startCard(${c.id})">
-            <div class="thumb" ${bgStyle}>${c.img ? "" : c.sec + "s CARD"}</div>
-            <div class="ad-body">
-              <div class="ad-name">${c.name}</div>
-              <div class="meta">
-                <span class="reward">+৳${c.reward} (${c.sec}s)</span>
-                <span>${locked ? "Locked" : `${c.done}/${c.limit}`}</span>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
+      const locked = u.todayAds >= cfg.dailyLimit;
+      document.getElementById("slotsGrid").innerHTML = cfg.slots.map(s => `
+        <div class="slot-card ${locked ? "locked" : ""}" onclick="openSlot(${s.id})">
+          <div class="slot-tag">${s.title} • ${s.sec}s</div>
+          <div class="play-circle">▶</div>
+          <div style="text-align:center;font-weight:800;">Play Ad<br><span style="font-size:12px;opacity:0.9;">+${s.coins} Coins</span></div>
+        </div>
+      `).join("");
 
-      const sel = document.getElementById("withdrawMethod");
-      sel.innerHTML = state.methods.map(m => `<option value="${m}">${m}</option>`).join("");
-      document.getElementById("activeMethodsText").textContent = `সক্রিয় মেথড: ${state.methods.join(", ")}`;
+      document.getElementById("refLink").value = `${location.origin}${location.pathname}?ref=user101`;
+      document.getElementById("refCountText").textContent = `${u.referrals} / ${cfg.minReferrals}`;
 
-      document.getElementById("txList").innerHTML = state.tx.slice(0, 8).map(t =>
-        `<div class="muted" style="padding:6px 0;border-bottom:1px solid #f1f5f9;"><b>${t.type}</b> — ${t.text} <span style="float:right;">${t.time}</span></div>`
-      ).join("");
-
-      document.getElementById("cfgAppName").value = state.appName;
-      document.getElementById("cfgMethods").value = state.methods.join(", ");
-      document.getElementById("cfgPoolA").value = state.poolA.join(", ");
-      document.getElementById("cfgPoolB").value = state.poolB.join(", ");
+      const unlocked = u.referrals >= cfg.minReferrals;
+      document.getElementById("lockNotice").textContent = unlocked
+        ? `Min Withdraw: ৳${cfg.minWithdraw}`
+        : `Locked: উইথড্র করতে কমপক্ষে ${cfg.minReferrals} রেফারেল লাগবে (এখন ${u.referrals}/${cfg.minReferrals})`;
+      document.getElementById("wBtn").disabled = !unlocked;
+      document.getElementById("wMethod").innerHTML = cfg.methods.map(m => `<option>${m}</option>`).join("");
+      document.getElementById("wHistory").innerHTML = u.reqs.map(r => `<div>${r}</div>`).join("");
     }
 
+    window.addEventListener("storage", () => location.reload());
     render();
   </script>
 </body>
