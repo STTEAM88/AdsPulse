@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdsPulse Admin</title>
+  <style>
+    :root { --or:#f97316; --or-deep:#c2410c; --bg:#fffaf5; --line:#fed7aa; --text:#1f2937; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); padding:16px; }
+    .wrap { max-width:540px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+    .box { background:#fff; border:1px solid var(--line); border-radius:20px; padding:16px; box-shadow:0 8px 20px rgba(194,65,12,0.06); }
+    h2,h3 { margin:0 0 10px; color:var(--or-deep); }
+    label { display:block; font-size:12px; font-weight:800; margin:8px 0 4px; color:#374151; }
+    input,textarea { width:100%; padding:10px 12px; border-radius:12px; border:1.5px solid var(--line); font-size:13px; }
+    textarea { min-height:84px; resize:vertical; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .btn { border:0; border-radius:12px; padding:11px 14px; font-weight:900; color:#fff; cursor:pointer; background:linear-gradient(145deg,#fb923c,var(--or-deep)); }
+    .btn-sec { background:#374151; }
+    .msg { font-size:12px; font-weight:800; color:#059669; margin-top:8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="box">
+      <h2>AdsPulse Admin Control</h2>
+      <div class="row2">
+        <div><label>দৈনিক টাস্ক কোটা</label><input id="dailyTaskLimit" type="number" value="50" /></div>
+        <div><label>মিনিমাম রেফারেল</label><input id="minRefs" type="number" value="5" /></div>
+      </div>
+      <div class="row2">
+        <div><label>মিনিমাম উইথড্র (৳)</label><input id="minWithdraw" type="number" value="100" /></div>
+        <div><label>ব্যাকএন্ড API URL (ঐচ্ছিক)</label><input id="backendUrl" placeholder="https://..." /></div>
+      </div>
+
+      <label>অ্যাডমিন ১ লিংক পুল (প্রতি লাইনে ১টা)</label>
+      <textarea id="poolA"></textarea>
+
+      <label>অ্যাডমিন ২ লিংক পুল (প্রতি লাইনে ১টা)</label>
+      <textarea id="poolB"></textarea>
+
+      <label>অ্যাড লিস্ট JSON (`title, sec, reward`)</label>
+      <textarea id="adsJson"></textarea>
+
+      <label>পপ-আপ নোটিশের শিরোনাম</label>
+      <input id="noticeTitle" />
+
+      <label>পপ-আপ নোটিশের লেখা (ইমোজি সহ)</label>
+      <textarea id="noticeText"></textarea>
+
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn" style="flex:1;" onclick="saveConfig()">কনফিগ সেভ করুন</button>
+        <button class="btn btn-sec" onclick="resetConfig()">ডিফল্ট</button>
+      </div>
+      <div class="msg" id="cfgMsg"></div>
+    </div>
+
+    <div class="box">
+      <h3>ইউজার ব্যালেন্স কন্ট্রোল (লোকাল/সিঙ্ক হুক)</h3>
+      <div class="row2">
+        <div><label>Telegram User ID</label><input id="uId" placeholder="যেমন 123456789" /></div>
+        <div><label>অ্যামাউন্ট (+ বা - ৳)</label><input id="uDelta" type="number" step="0.5" placeholder="যেমন 50 বা -20" /></div>
+      </div>
+      <button class="btn" style="width:100%;margin-top:6px;" onclick="adjustBalance()">ব্যালেন্স আপডেট করুন</button>
+      <div class="msg" id="balMsg"></div>
+    </div>
+  </div>
+
+  <script>
+    const CFG_KEY = "adspulse_cfg_or_v1";
+    const ST_KEY = "adspulse_st_or_v1";
+    const defaults = {
+      dailyTaskLimit: 50, minRefs: 5, minWithdraw: 100, backendUrl: "",
+      poolA: [], poolB: [],
+      ads: [
+        { title: "স্পন্সর অ্যাড #1", sec: 20, reward: 1.00 },
+        { title: "ভিডিও ভিজিট #2", sec: 30, reward: 1.50 },
+        { title: "পার্টনার অফার #3", sec: 25, reward: 1.25 }
+      ],
+      noticeTitle: "📢 AdsPulse আজকের নোটিশ",
+      noticeText: "✨ স্বাগতম AdsPulse-এ!\n• চৌকো বক্সে টাইমিং শেষ হলে Claim করুন।\n• আজকের কোটা শেষ হলে পরের দিন আনলক হবে।"
+    };
+
+    function load() {
+      const cfg = Object.assign({}, defaults, JSON.parse(localStorage.getItem(CFG_KEY) || "{}"));
+      dailyTaskLimit.value = cfg.dailyTaskLimit;
+      minRefs.value = cfg.minRefs;
+      minWithdraw.value = cfg.minWithdraw;
+      backendUrl.value = cfg.backendUrl || "";
+      poolA.value = (cfg.poolA || []).join("\n");
+      poolB.value = (cfg.poolB || []).join("\n");
+      adsJson.value = JSON.stringify(cfg.ads || [], null, 2);
+      noticeTitle.value = cfg.noticeTitle;
+      noticeText.value = cfg.noticeText;
+    }
+
+    function saveConfig() {
+      let ads = defaults.ads;
+      try { ads = JSON.parse(adsJson.value); } catch (_) { return alert("Ads JSON ঠিক নেই।"); }
+      const cfg = {
+        dailyTaskLimit: Number(dailyTaskLimit.value || 50),
+        minRefs: Number(minRefs.value || 5),
+        minWithdraw: Number(minWithdraw.value || 100),
+        backendUrl: backendUrl.value.trim(),
+        poolA: poolA.value.split("\n").map(s => s.trim()).filter(Boolean),
+        poolB: poolB.value.split("\n").map(s => s.trim()).filter(Boolean),
+        ads,
+        noticeTitle: noticeTitle.value.trim() || defaults.noticeTitle,
+        noticeText: noticeText.value
+      };
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+      cfgMsg.textContent = "কনফিগ সেভ হয়েছে।";
+    }
+
+    function resetConfig() {
+      localStorage.removeItem(CFG_KEY);
+      load();
+      cfgMsg.textContent = "ডিফল্টে রিসেট হয়েছে।";
+    }
+
+    async function adjustBalance() {
+      const uid = uId.value.trim();
+      const delta = Number(uDelta.value);
+      if (!uid || isNaN(delta)) return alert("সঠিক Telegram User ID ও অ্যামাউন্ট দাও।");
+
+      const cfg = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
+      if (cfg.backendUrl) {
+        try {
+          const r = await fetch(cfg.backendUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ uid, delta })
+          });
+          if (r.ok) { balMsg.textContent = `সার্ভারে ${uid}-এর ব্যালেন্স ${delta} ৳ আপডেট হয়েছে।`; return; }
+        } catch (_) {}
+      }
+
+      const st = JSON.parse(localStorage.getItem(ST_KEY) || "{}");
+      st.balance = Math.max(0, +((Number(st.balance || 0) + delta).toFixed(2)));
+      localStorage.setItem(ST_KEY, JSON.stringify(st));
+      balMsg.textContent = `লোকাল স্টোরে ব্যালেন্স আপডেট হয়েছে (বর্তমান: ${st.balance} ৳)।`;
+    }
+
+    load();
+  </script>
+</body>
+</html>
