@@ -5,35 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>⚡ AdsPulse Admin</title>
   <style>
-    :root {
-      --bg: #fff7ed; --card: #ffffff; --or: #f97316; --or-deep: #c2410c;
-      --or-soft: #ffedd5; --line: #fed7aa; --text: #1f2937; --muted: #6b7280;
-      --ok: #059669; --bad: #dc2626;
-    }
+    :root { --bg: #fff7ed; --card: #ffffff; --or: #f97316; --or-deep: #c2410c; --or-soft: #ffedd5; --line: #fed7aa; --text: #1f2937; --muted: #6b7280; --ok: #059669; --bad: #dc2626; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; color: var(--text); padding-bottom: 48px; background: radial-gradient(circle at top, #fed7aa 0%, var(--bg) 58%); }
     .lock-wrap { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
-    .lock-card { width: 100%; max-width: 380px; background: var(--card); border: 1.5px solid var(--line); border-radius: 24px; padding: 24px 20px; text-align: center; box-shadow: 0 18px 40px rgba(194,65,12,0.16); }
-    .lock-card h2 { margin: 0 0 6px; color: var(--or-deep); font-size: 20px; }
-    .lock-card p { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+    .lock-card { width: 100%; max-width: 380px; background: var(--card); border: 1.5px solid var(--line); border-radius: 24px; padding: 24px 20px; text-align: center; }
     #app { display: none; max-width: 620px; margin: 0 auto; padding: 14px; }
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
-    .stat { background: linear-gradient(145deg, #ffffff, #fff7ed); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 10px; text-align: center; }
+    .stat { background: #fff; border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 10px; text-align: center; }
     .stat span { display: block; font-size: 11px; font-weight: 800; color: var(--muted); }
     .stat b { font-size: 20px; color: var(--or-deep); }
     .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-    .tab { border: 1.5px solid var(--line); background: #fff; color: var(--text); border-radius: 16px; padding: 11px 8px; font-size: 12px; font-weight: 900; cursor: pointer; }
+    .tab { border: 1.5px solid var(--line); background: #fff; border-radius: 16px; padding: 11px 8px; font-size: 12px; font-weight: 900; cursor: pointer; }
     .tab.active { background: linear-gradient(135deg, #fb923c, var(--or-deep)); color: #fff; border-color: transparent; }
-    .card { background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; padding: 16px; margin-bottom: 12px; box-shadow: 0 12px 26px rgba(194,65,12,0.09); }
+    .card { background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; padding: 16px; margin-bottom: 12px; }
     .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
     .card-title { font-size: 15px; font-weight: 900; color: var(--or-deep); margin: 0; }
     .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; font-weight: 800; color: var(--text); margin-bottom: 5px; }
-    .inp, .sel, .ta { width: 100%; border: 1.5px solid var(--line); background: #fff7ed; border-radius: 14px; padding: 11px 13px; font-size: 13px; font-weight: 700; color: var(--text); outline: none; }
-    .search-row { display: flex; gap: 8px; }
-    .search-row .inp { flex: 1; }
+    .field label { display: block; font-size: 12px; font-weight: 800; margin-bottom: 5px; }
+    .inp, .sel, .ta { width: 100%; border: 1.5px solid var(--line); background: #fff7ed; border-radius: 14px; padding: 11px 13px; font-size: 13px; font-weight: 700; outline: none; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
     .btn { border: 0; border-radius: 14px; padding: 12px 14px; font-size: 13px; font-weight: 900; cursor: pointer; color: #fff; background: linear-gradient(135deg, #fb923c, var(--or-deep)); }
     .btn-ok { background: linear-gradient(135deg, #10b981, #059669); }
     .btn-bad { background: linear-gradient(135deg, #ef4444, #b91c1c); }
@@ -42,7 +35,6 @@
     .msg { font-size: 12px; font-weight: 800; color: var(--ok); margin-top: 8px; min-height: 16px; }
     .list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
     .item { border: 1.5px solid var(--line); background: #fffaf5; border-radius: 18px; padding: 13px; }
-    .item.banned { border-color: #fca5a5; background: #fef2f2; }
     .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .item-meta { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 700; }
     .badge { font-size: 11px; font-weight: 900; padding: 4px 10px; border-radius: 999px; background: #dcfce7; color: #047857; white-space: nowrap; }
@@ -50,20 +42,13 @@
     .badge-red { background: #fee2e2; color: #b91c1c; }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
     .actions button { padding: 8px 11px; font-size: 11px; border-radius: 11px; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(17,24,39,0.65); display: none; place-items: center; padding: 14px; z-index: 60; }
-    .modal-bg.open { display: grid; }
-    .modal { width: 100%; max-width: 420px; background: #fff; border-radius: 22px; padding: 18px; border: 1.5px solid var(--line); }
   </style>
 </head>
 <body>
   <div id="lockScreen" class="lock-wrap">
     <div class="lock-card">
-      <h2>🔐 AdsPulse Admin</h2>
-      <p>প্যানেল খুলতে পাসওয়ার্ড দিন</p>
-      <div class="field">
-        <label for="passInput">🔑 পাসওয়ার্ড</label>
-        <input id="passInput" class="inp" type="password" placeholder="পাসওয়ার্ড লিখুন" onkeydown="if(event.key==='Enter')unlock()" />
-      </div>
+      <h2 style="margin:0 0 6px;color:var(--or-deep);">🔐 AdsPulse Admin</h2>
+      <div class="field"><input id="passInput" class="inp" type="password" placeholder="পাসওয়ার্ড লিখুন" onkeydown="if(event.key==='Enter')unlock()" /></div>
       <button class="btn" style="width:100%;" onclick="unlock()">✅ আনলক করুন</button>
       <div id="passErr" class="msg" style="color:var(--bad);"></div>
     </div>
@@ -71,40 +56,33 @@
 
   <div id="app">
     <div class="stats">
-      <div class="stat"><span>👥 মোট ইউজার</span><b id="sUsers">0</b></div>
+      <div class="stat"><span>👥 ইউজার</span><b id="sUsers">0</b></div>
       <div class="stat"><span>👁️ ইমপ্রেশন</span><b id="sImp">0</b></div>
-      <div class="stat"><span>💸 পেন্ডিং উইথড্র</span><b id="sWd">0</b></div>
+      <div class="stat"><span>💳 উইথড্র</span><b id="sWd">0</b></div>
     </div>
 
     <div class="tabs">
-      <button class="tab active" id="tab-users" onclick="goTab('users')">👤 ইউজার ও ব্যালেন্স</button>
-      <button class="tab" id="tab-tasks" onclick="goTab('tasks')">🎬 টাস্ক ও লিংক</button>
+      <button class="tab active" id="tab-users" onclick="goTab('users')">👤 ইউজার</button>
+      <button class="tab" id="tab-tasks" onclick="goTab('tasks')">🎬 টাস্ক ও ফি</button>
       <button class="tab" id="tab-wd" onclick="goTab('wd')">💳 উইথড্র</button>
     </div>
 
     <div id="sec-users">
       <div class="card">
-        <div class="card-head"><h3 class="card-title">💰 ম্যানুয়াল ব্যালেন্স আপডেট</h3></div>
-        <div class="field">
-          <label for="balUid">🆔 ইউজার আইডি (সংখ্যা দিলে অটো tg_ যুক্ত হবে)</label>
-          <input id="balUid" class="inp" placeholder="যেমন: 7312333117 বা tg_7312333117" />
-        </div>
+        <div class="card-head"><h3 class="card-title">💰 ব্যালেন্স আপডেট</h3></div>
+        <div class="field"><input id="balUid" class="inp" placeholder="ID বা সংখ্যা" /></div>
         <div class="row-2">
-          <div class="field"><label for="balAmt">💵 টাকার পরিমাণ (৳)</label><input id="balAmt" class="inp" type="number" step="0.01" placeholder="250" /></div>
-          <div class="field"><label for="balMode">⚙️ আপডেট ধরন</label><select id="balMode" class="sel"><option value="set">Exact Set (বসানো)</option><option value="add">Add (+ যোগ করা)</option></select></div>
+          <input id="balAmt" class="inp" type="number" step="0.01" placeholder="টাকা" />
+          <select id="balMode" class="sel"><option value="set">Exact Set</option><option value="add">Add (+)</option></select>
         </div>
-        <button class="btn" style="width:100%;" onclick="saveBalance()">💾 ব্যালেন্স সেভ করুন</button>
+        <button class="btn" style="width:100%;margin-top:10px;" onclick="saveBalance()">💾 সেভ</button>
         <div id="balMsg" class="msg"></div>
       </div>
-
       <div class="card">
-        <div class="card-head"><h3 class="card-title">🔍 ইউজার সার্চ, প্রোফাইল ও ব্যান</h3></div>
-        <div class="field">
-          <label for="qUser">🔎 নাম বা Telegram ID দিয়ে খুঁজুন</label>
-          <div class="search-row">
-            <input id="qUser" class="inp" placeholder="যেমন: 7312333117 বা tg_7312333117" onkeydown="if(event.key==='Enter')runSearch()" />
-            <button class="btn btn-soft" onclick="runSearch()">সার্চ করুন</button>
-          </div>
+        <div class="card-head"><h3 class="card-title">🔍 ইউজার সার্চ ও ব্যান</h3></div>
+        <div class="row-2" style="grid-template-columns:1fr auto;">
+          <input id="qUser" class="inp" placeholder="ID বা নাম" />
+          <button class="btn btn-soft" onclick="runSearch()">সার্চ করুন</button>
         </div>
         <div id="userList" class="list"></div>
       </div>
@@ -112,30 +90,18 @@
 
     <div id="sec-tasks" style="display:none;">
       <div class="card">
-        <div class="card-head"><h3 class="card-title">🔗 Direct Link ও Rotation</h3></div>
-        <div class="field"><label for="linkA">🅰️ Admin A Direct Link</label><input id="linkA" class="inp" placeholder="https://..." /></div>
-        <div class="field"><label for="linkB">🅱️ Admin B Direct Link</label><input id="linkB" class="inp" placeholder="https://..." /></div>
-        <div class="field"><label for="splitMode">🔄 Rotation Mode</label><select id="splitMode" class="sel"><option value="50_50">50/50 Rotation</option><option value="A_only">A Only</option><option value="B_only">B Only</option></select></div>
-        <button class="btn" style="width:100%;" onclick="saveLinks()">💾 লিংক সেভ করুন</button>
-        <div id="linkMsg" class="msg"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-head"><h3 class="card-title">📏 উইথড্র ও রেফার নিয়ম</h3></div>
+        <div class="card-head"><h3 class="card-title">📱 ভেরিফিকেশন পেমেন্ট নম্বর</h3></div>
         <div class="row-2">
-          <div class="field"><label for="minWd">💸 Min Withdraw (৳)</label><input id="minWd" class="inp" type="number" /></div>
-          <div class="field"><label for="refLim">👥 Referral Limit</label><input id="refLim" class="inp" type="number" /></div>
+          <div class="field"><label>bKash</label><input id="feeBkash" class="inp" value="01940497579" /></div>
+          <div class="field"><label>Nagad</label><input id="feeNagad" class="inp" value="01915192208" /></div>
         </div>
-        <div class="field"><label for="refBonus">🎁 Referral Bonus (৳)</label><input id="refBonus" class="inp" type="number" /></div>
-        <button class="btn" style="width:100%;" onclick="saveRules()">💾 নিয়ম সেভ করুন</button>
-        <div id="ruleMsg" class="msg"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-head"><h3 class="card-title">📢 নোটিশ সেটিংস</h3></div>
-        <div class="field"><label for="noticeTxt">📝 নোটিশ বার্তা</label><textarea id="noticeTxt" class="ta" rows="3"></textarea></div>
-        <button class="btn" style="width:100%;" onclick="saveNotice()">💾 নোটিশ সেভ করুন</button>
-        <div id="noticeMsg" class="msg"></div>
+        <div class="field"><label>Min Withdraw (৳)</label><input id="minWd" class="inp" type="number" value="400" /></div>
+        <div class="field">
+          <label>স্ল্যাব (Min, Max, Fee, Cashback)</label>
+          <div id="tierInputs"></div>
+        </div>
+        <button class="btn" style="width:100%;" onclick="saveFeeConfig()">💾 নম্বর ও স্ল্যাব সেভ করুন</button>
+        <div id="feeMsg" class="msg"></div>
       </div>
 
       <div class="card">
@@ -143,13 +109,13 @@
           <h3 class="card-title">🎬 টাস্ক লিস্ট (<span id="taskTotalCount">0</span>)</h3>
           <button class="btn btn-bad" style="padding:7px 11px;font-size:11px;" onclick="clearAllTasks()">🗑️ সব ডিলিট</button>
         </div>
-        <div class="field"><label for="tTitle">🏷️ টাস্কের নাম</label><input id="tTitle" class="inp" placeholder="স্পন্সর অ্যাড" /></div>
+        <div class="field"><input id="tTitle" class="inp" placeholder="টাস্কের নাম" /></div>
         <div class="row-3">
-          <div class="field"><label for="tQty">🔢 কয়টা টাস্ক</label><input id="tQty" class="inp" type="number" min="1" max="500" value="1" /></div>
-          <div class="field"><label for="tSec">⏱️ সময় (সেকেন্ড)</label><input id="tSec" class="inp" type="number" value="20" /></div>
-          <div class="field"><label for="tRew">💎 রিওয়ার্ড (৳)</label><input id="tRew" class="inp" type="number" step="0.5" value="2" /></div>
+          <input id="tQty" class="inp" type="number" min="1" max="500" value="1" />
+          <input id="tSec" class="inp" type="number" value="20" />
+          <input id="tRew" class="inp" type="number" step="0.5" value="2" />
         </div>
-        <button class="btn btn-ok" style="width:100%;" onclick="addTask()">➕ টাস্ক যোগ ও সেভ করুন</button>
+        <button class="btn btn-ok" style="width:100%;margin-top:10px;" onclick="addTask()">➕ টাস্ক যোগ ও সেভ করুন</button>
         <div id="taskMsg" class="msg"></div>
         <div id="taskList" class="list"></div>
       </div>
@@ -157,19 +123,9 @@
 
     <div id="sec-wd" style="display:none;">
       <div class="card">
-        <div class="card-head"><h3 class="card-title">💳 উইথড্র রিকোয়েস্ট</h3></div>
+        <div class="card-head"><h3 class="card-title">💳 উইথড্র ও ভেরিফিকেশন প্রুফ</h3></div>
         <div id="wdList" class="list"></div>
       </div>
-    </div>
-  </div>
-
-  <div id="modal" class="modal-bg">
-    <div class="modal">
-      <div class="item-top" style="margin-bottom:10px;">
-        <b style="color:var(--or-deep);font-size:15px;">👤 ইউজার প্রোফাইল</b>
-        <button class="btn btn-soft" style="padding:5px 10px;" onclick="closeModal()">✕</button>
-      </div>
-      <div id="modalBody" style="font-size:13px;line-height:1.8;"></div>
     </div>
   </div>
 
@@ -178,135 +134,106 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import { getFirestore, collection, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-    const PASS = "TUSHAR4T7";
-    const KEY = "adspulse_admin_ok";
+    const PASS = "TUSHAR4T7", KEY = "adspulse_admin_ok";
+    const DEFAULT_TIERS = [
+      { min: 400, max: 599, fee: 99, cashback: 50 },
+      { min: 600, max: 999, fee: 149, cashback: 70 },
+      { min: 1000, max: 999999, fee: 239, cashback: 140 }
+    ];
     let db = null, users = [], wds = [], activeSearch = "";
-    let cfg = { adminALink: "", adminBLink: "", adminSplitMode: "50_50", minWithdraw: 100, referralLimit: 0, referralBonus: 29, noticeText: "", tasks: [] };
-
+    let cfg = { tasks: [], feeBkash: "01940497579", feeNagad: "01915192208", minWithdraw: 400, feeTiers: DEFAULT_TIERS };
     const normUid = (v) => { const s = String(v || "").trim(); return /^\d+$/.test(s) ? `tg_${s}` : s; };
 
-    function unlock() {
-      if (document.getElementById("passInput").value.trim() !== PASS) { document.getElementById("passErr").textContent = "❌ পাসওয়ার্ড ভুল হয়েছে।"; return; }
-      sessionStorage.setItem(KEY, "1"); document.getElementById("lockScreen").style.display = "none"; document.getElementById("app").style.display = "block"; startDb();
+    function renderTierInputs() {
+      const tiers = Array.isArray(cfg.feeTiers) && cfg.feeTiers.length ? cfg.feeTiers : DEFAULT_TIERS;
+      document.getElementById("tierInputs").innerHTML = tiers.slice(0, 3).map((t, i) => `
+        <div class="row-4">
+          <input class="inp t-min" data-i="${i}" type="number" value="${t.min}" />
+          <input class="inp t-max" data-i="${i}" type="number" value="${t.max}" />
+          <input class="inp t-fee" data-i="${i}" type="number" value="${t.fee}" />
+          <input class="inp t-cb" data-i="${i}" type="number" value="${t.cashback}" />
+        </div>`).join("");
     }
 
-    function goTab(t) {
-      ["users", "tasks", "wd"].forEach((k) => { document.getElementById("sec-" + k).style.display = k === t ? "block" : "none"; document.getElementById("tab-" + k)?.classList.toggle("active", k === t); });
+    function unlock() {
+      if (document.getElementById("passInput").value.trim() !== PASS) { document.getElementById("passErr").textContent = "❌ ভুল পাসওয়ার্ড"; return; }
+      sessionStorage.setItem(KEY, "1"); document.getElementById("lockScreen").style.display = "none"; document.getElementById("app").style.display = "block"; startDb();
     }
+    function goTab(t) { ["users","tasks","wd"].forEach(k => { document.getElementById("sec-" + k).style.display = k === t ? "block" : "none"; document.getElementById("tab-" + k)?.classList.toggle("active", k === t); }); }
 
     function startDb() {
       if (!window.ADSPULSE_FIREBASE_CONFIG?.apiKey || db) return;
       db = getFirestore(initializeApp(window.ADSPULSE_FIREBASE_CONFIG));
       onSnapshot(doc(db, "config", "main"), (snap) => {
-        if (!snap.exists()) return; cfg = Object.assign(cfg, snap.data()); cfg.tasks = Array.isArray(cfg.tasks) ? cfg.tasks : [];
-        document.getElementById("linkA").value = cfg.adminALink || ""; document.getElementById("linkB").value = cfg.adminBLink || ""; document.getElementById("splitMode").value = cfg.adminSplitMode || "50_50";
-        document.getElementById("minWd").value = cfg.minWithdraw ?? 100; document.getElementById("refLim").value = cfg.referralLimit ?? 0; document.getElementById("refBonus").value = cfg.referralBonus ?? 29;
-        document.getElementById("noticeTxt").value = cfg.noticeText || ""; renderTasks();
+        if (!snap.exists()) return; cfg = Object.assign(cfg, snap.data());
+        document.getElementById("feeBkash").value = cfg.feeBkash || "01940497579";
+        document.getElementById("feeNagad").value = cfg.feeNagad || "01915192208";
+        document.getElementById("minWd").value = cfg.minWithdraw ?? 400;
+        renderTierInputs(); renderTasks();
       });
-      onSnapshot(collection(db, "users"), (snap) => {
-        users = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => Number(b.lastActiveAt || 0) - Number(a.lastActiveAt || 0));
-        document.getElementById("sUsers").textContent = users.length; renderUsers();
-      });
+      onSnapshot(collection(db, "users"), (snap) => { users = snap.docs.map(d => ({ id: d.id, ...d.data() })); document.getElementById("sUsers").textContent = users.length; renderUsers(); });
       onSnapshot(collection(db, "ad_impressions"), (snap) => { document.getElementById("sImp").textContent = snap.size; });
-      onSnapshot(collection(db, "withdraws"), (snap) => {
-        wds = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-        document.getElementById("sWd").textContent = wds.filter((x) => (x.status || "pending") === "pending").length; renderWds();
-      });
+      onSnapshot(collection(db, "withdraws"), (snap) => { wds = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => Number(b.createdAt||0) - Number(a.createdAt||0)); document.getElementById("sWd").textContent = wds.length; renderWds(); });
     }
 
-    function runSearch() {
-      const raw = (document.getElementById("qUser").value || "").trim().toLowerCase();
-      activeSearch = raw.startsWith("tg_") ? raw : (/^\d+$/.test(raw) ? `tg_${raw}` : raw);
-      renderUsers();
+    async function saveFeeConfig() {
+      const mins = [...document.querySelectorAll(".t-min")].map(el => Number(el.value));
+      const maxs = [...document.querySelectorAll(".t-max")].map(el => Number(el.value));
+      const fees = [...document.querySelectorAll(".t-fee")].map(el => Number(el.value));
+      const cbs  = [...document.querySelectorAll(".t-cb")].map(el => Number(el.value));
+      const feeTiers = mins.map((m, i) => ({ min: m, max: maxs[i], fee: fees[i], cashback: cbs[i] }));
+      cfg.feeBkash = document.getElementById("feeBkash").value.trim();
+      cfg.feeNagad = document.getElementById("feeNagad").value.trim();
+      cfg.minWithdraw = Number(document.getElementById("minWd").value || 400);
+      cfg.feeTiers = feeTiers;
+      await setDoc(doc(db, "config", "main"), { feeBkash: cfg.feeBkash, feeNagad: cfg.feeNagad, minWithdraw: cfg.minWithdraw, feeTiers }, { merge: true });
+      document.getElementById("feeMsg").textContent = "✅ নম্বর ও স্ল্যাব সেভ হয়েছে!";
     }
 
+    function runSearch() { activeSearch = (document.getElementById("qUser").value || "").trim().toLowerCase(); renderUsers(); }
+    function renderUsers() {
+      const list = activeSearch ? users.filter(u => `${u.id} ${u.name||""}`.toLowerCase().includes(activeSearch)) : users;
+      document.getElementById("userList").innerHTML = list.slice(0, 25).map(u => `<div class="item"><div class="item-top"><div><b>${u.name||"User"}</b><div class="item-meta">🆔 ${u.id} • 💰 ${Number(u.balance||0).toFixed(2)} ৳</div></div><span class="badge ${u.banned?"badge-red":""}">${u.banned?"Banned":"Active"}</span></div><div class="actions"><button class="btn btn-soft" onclick="pickUser('${u.id}')">ব্যালেন্স</button><button class="btn ${u.banned?"btn-ok":"btn-bad"}" onclick="toggleBan('${u.id}',${!u.banned})">${u.banned?"Unban":"Ban"}</button></div></div>`).join("");
+    }
+    function pickUser(id) { document.getElementById("balUid").value = id; goTab("users"); }
+    async function toggleBan(uid, nextBan) { await setDoc(doc(db, "users", uid), { banned: nextBan }, { merge: true }); }
     async function saveBalance() {
       const uid = normUid(document.getElementById("balUid").value), amt = Number(document.getElementById("balAmt").value), mode = document.getElementById("balMode").value;
-      if (!uid || Number.isNaN(amt)) return alert("সঠিক আইডি ও টাকা দিন।");
-      const ref = doc(db, "users", uid), snap = await getDoc(ref), cur = snap.exists() ? Number(snap.data().balance || 0) : 0;
+      const snap = await getDoc(doc(db, "users", uid)), cur = snap.exists() ? Number(snap.data().balance || 0) : 0;
       const next = mode === "add" ? +(cur + amt).toFixed(2) : +amt.toFixed(2);
-      await setDoc(ref, { uid, balance: next, updatedAt: Date.now() }, { merge: true });
-      document.getElementById("balMsg").textContent = `✅ সেভ হয়েছে: ${uid} → ${next.toFixed(2)} ৳`;
+      await setDoc(doc(db, "users", uid), { uid, balance: next }, { merge: true });
+      document.getElementById("balMsg").textContent = `✅ ${uid} → ${next.toFixed(2)} ৳`;
     }
-
-    function renderUsers() {
-      const q = activeSearch;
-      let list = users;
-      if (q) {
-        const exact = users.filter((u) => u.id.toLowerCase() === q);
-        const partial = users.filter((u) => u.id.toLowerCase() !== q && `${u.id} ${u.name || ""}`.toLowerCase().includes(q));
-        list = [...exact, ...partial];
-      }
-      document.getElementById("userList").innerHTML = list.slice(0, 30).map((u) => {
-        const banned = Boolean(u.banned);
-        return `<div class="item ${banned ? "banned" : ""}"><div class="item-top"><div><b>${u.name || "User"}</b><div class="item-meta">🆔 ${u.id} • 💰 ${Number(u.balance || 0).toFixed(2)} ৳ • 👥 রেফার: ${Number(u.referrals || 0)}</div></div><span class="badge ${banned ? "badge-red" : ""}">${banned ? "🚫 Banned" : "✅ Active"}</span></div><div class="actions"><button class="btn btn-soft" onclick="copyId('${u.id}')">📋 কপি ID</button><button class="btn btn-soft" onclick="openProfile('${u.id}')">👤 প্রোফাইল</button><button class="btn" onclick="pickUser('${u.id}')">✏️ ব্যালেন্স</button><button class="btn ${banned ? "btn-ok" : "btn-bad"}" onclick="toggleBan('${u.id}', ${!banned})">${banned ? "🔓 Unban" : "🚫 Ban"}</button></div></div>`;
-      }).join("") || `<div class="item-meta">এই আইডি পাওয়া যায়নি।</div>`;
-    }
-
-    async function toggleBan(uid, nextBan) { await setDoc(doc(db, "users", uid), { banned: nextBan, bannedAt: nextBan ? Date.now() : null }, { merge: true }); }
-    function pickUser(id) { document.getElementById("balUid").value = id; window.scrollTo({ top: 0, behavior: "smooth" }); }
-    function copyId(id) { navigator.clipboard?.writeText(id); alert(`কপি হয়েছে: ${id}`); }
-    function openProfile(id) { const u = users.find((x) => x.id === id); if (!u) return; document.getElementById("modalBody").innerHTML = `<div><b>👤 নাম:</b> ${u.name || "-"}</div><div><b>🆔 আইডি:</b> ${u.id}</div><div><b>💰 ব্যালেন্স:</b> ${Number(u.balance || 0).toFixed(2)} ৳</div><div><b>📈 মোট আয়:</b> ${Number(u.earned || 0).toFixed(2)} ৳</div><div><b>👥 রেফারেল:</b> ${Number(u.referrals || 0)} জন</div><div><b>🛡️ স্ট্যাটাস:</b> ${u.banned ? "Banned" : "Active"}</div>`; document.getElementById("modal").classList.add("open"); }
-    function closeModal() { document.getElementById("modal").classList.remove("open"); }
-
-    async function saveLinks() { cfg.adminALink = document.getElementById("linkA").value.trim(); cfg.adminBLink = document.getElementById("linkB").value.trim(); cfg.adminSplitMode = document.getElementById("splitMode").value; await setDoc(doc(db, "config", "main"), { adminALink: cfg.adminALink, adminBLink: cfg.adminBLink, adminSplitMode: cfg.adminSplitMode }, { merge: true }); document.getElementById("linkMsg").textContent = "✅ লিংক সেভ হয়েছে!"; }
-    async function saveRules() { cfg.minWithdraw = Number(document.getElementById("minWd").value || 100); cfg.referralLimit = Number(document.getElementById("refLim").value || 0); cfg.referralBonus = Number(document.getElementById("refBonus").value || 29); await setDoc(doc(db, "config", "main"), { minWithdraw: cfg.minWithdraw, referralLimit: cfg.referralLimit, referralBonus: cfg.referralBonus }, { merge: true }); document.getElementById("ruleMsg").textContent = "✅ নিয়ম সেভ হয়েছে!"; }
-    async function saveNotice() { cfg.noticeText = document.getElementById("noticeTxt").value; await setDoc(doc(db, "config", "main"), { noticeText: cfg.noticeText }, { merge: true }); document.getElementById("noticeMsg").textContent = "✅ নোটিশ সেভ হয়েছে!"; }
 
     async function addTask() {
-      const baseTitle = document.getElementById("tTitle").value.trim();
-      const qty = Math.min(500, Math.max(1, Math.floor(Number(document.getElementById("tQty").value || 1))));
-      const sec = Math.max(5, Number(document.getElementById("tSec").value || 20));
-      const reward = Number(document.getElementById("tRew").value || 1);
-      if (!baseTitle) return alert("টাস্কের নাম দিন।");
-
-      const now = Date.now();
-      const batch = [];
-      for (let i = 1; i <= qty; i++) {
-        const title = qty > 1 ? `${baseTitle} #${i}` : baseTitle;
-        batch.push({ id: `t_${now}_${i}_${Math.random().toString(36).slice(2, 6)}`, title, sec, reward });
-      }
+      const base = document.getElementById("tTitle").value.trim(), qty = Math.min(500, Math.max(1, Number(document.getElementById("tQty").value || 1)));
+      const sec = Math.max(5, Number(document.getElementById("tSec").value || 20)), reward = Number(document.getElementById("tRew").value || 1);
+      if (!base) return;
+      const batch = Array.from({ length: qty }, (_, i) => ({ id: `t_${Date.now()}_${i}`, title: qty > 1 ? `${base} #${i+1}` : base, sec, reward }));
       cfg.tasks = [...(cfg.tasks || []), ...batch];
       await setDoc(doc(db, "config", "main"), { tasks: cfg.tasks }, { merge: true });
-      document.getElementById("tTitle").value = "";
-      document.getElementById("tQty").value = "1";
-      document.getElementById("taskMsg").textContent = `✅ একসাথে ${qty}টি টাস্ক যোগ ও সেভ হয়েছে!`;
+      document.getElementById("taskMsg").textContent = `✅ ${qty}টি টাস্ক সেভ হয়েছে!`;
     }
-
-    async function delTask(i) {
-      cfg.tasks.splice(i, 1);
-      await setDoc(doc(db, "config", "main"), { tasks: cfg.tasks }, { merge: true });
-    }
-
-    async function clearAllTasks() {
-      if (!cfg.tasks?.length) return;
-      if (!confirm(`মোট ${cfg.tasks.length}টি টাস্ক একবারে ডিলিট করতে চান?`)) return;
-      cfg.tasks = [];
-      await setDoc(doc(db, "config", "main"), { tasks: [] }, { merge: true });
-      document.getElementById("taskMsg").textContent = "✅ সব টাস্ক ডিলিট করা হয়েছে।";
-    }
-
+    async function delTask(i) { cfg.tasks.splice(i, 1); await setDoc(doc(db, "config", "main"), { tasks: cfg.tasks }, { merge: true }); }
+    async function clearAllTasks() { cfg.tasks = []; await setDoc(doc(db, "config", "main"), { tasks: [] }, { merge: true }); }
     function renderTasks() {
-      const list = cfg.tasks || [];
-      document.getElementById("taskTotalCount").textContent = list.length;
-      document.getElementById("taskList").innerHTML = list.map((t, i) => `<div class="item"><div class="item-top"><div><b>🎬 ${t.title}</b><div class="item-meta">⏱️ ${t.sec}s • 💎 +${Number(t.reward || 0).toFixed(2)} ৳</div></div><button class="btn btn-bad" style="padding:7px 11px;font-size:11px;" onclick="delTask(${i})">🗑️ ডিলিট</button></div></div>`).join("") || `<div class="item-meta">কোনো টাস্ক নেই।</div>`;
+      const list = cfg.tasks || []; document.getElementById("taskTotalCount").textContent = list.length;
+      document.getElementById("taskList").innerHTML = list.map((t, i) => `<div class="item"><div class="item-top"><div><b>🎬 ${t.title}</b><div class="item-meta">${t.sec}s • +${t.reward} ৳</div></div><button class="btn btn-bad" style="padding:7px 11px;font-size:11px;" onclick="delTask(${i})">ডিলিট</button></div></div>`).join("");
     }
 
     async function setWd(id, status) {
-      if (!confirm(`এই উইথড্রটি স্থায়ীভাবে ${status.toUpperCase()} করতে চান?`)) return;
-      await updateDoc(doc(db, "withdraws", id), { status, locked: true, updatedAt: Date.now() });
+      if (!confirm(`স্থায়ীভাবে ${status} করবেন?`)) return;
+      await updateDoc(doc(db, "withdraws", id), { status, feeStatus: status === "approved" ? "verified" : "rejected", locked: true, updatedAt: Date.now() });
     }
-
     function renderWds() {
-      document.getElementById("wdList").innerHTML = wds.map((w) => {
-        const s = String(w.status || "pending").toLowerCase();
-        const isFinal = s === "approved" || s === "rejected" || Boolean(w.locked);
-        const cls = s === "rejected" ? "badge-red" : (s === "approved" ? "" : "badge-or");
-        return `<div class="item"><div class="item-top"><div><b>💳 ${w.method || "WALLET"} • ${Number(w.amount || 0).toFixed(2)} ৳</b><div class="item-meta">🆔 ${w.userId} • 📱 ${w.wallet}</div></div><span class="badge ${cls}">${s}</span></div><div class="actions"><button class="btn btn-ok" ${isFinal ? "disabled" : ""} onclick="setWd('${w.id}','approved')">✅ Approve</button><button class="btn btn-bad" ${isFinal ? "disabled" : ""} onclick="setWd('${w.id}','rejected')">❌ Reject</button></div></div>`;
-      }).join("") || `<div class="item-meta">কোনো উইথড্র রিকোয়েস্ট নেই।</div>`;
+      document.getElementById("wdList").innerHTML = wds.map(w => {
+        const s = String(w.status || "pending").toLowerCase(), isFinal = s === "approved" || s === "rejected" || Boolean(w.locked);
+        return `<div class="item"><div class="item-top"><div><b>💳 ${w.method} • ${w.amount} ৳</b><div class="item-meta">🆔 ${w.userId} • 📱 ${w.wallet}<br>ফি: ${w.feeRequired||0} ৳ (${w.feeStatus||"unpaid"}) • Trx: ${w.feeTrx||"-"} • প্রুফ: ${w.feeProof||"-"}</div></div><span class="badge ${s==="rejected"?"badge-red":"badge-or"}">${s}</span></div><div class="actions"><button class="btn btn-ok" ${isFinal?"disabled":""} onclick="setWd('${w.id}','approved')">Approve</button><button class="btn btn-bad" ${isFinal?"disabled":""} onclick="setWd('${w.id}','rejected')">Reject</button></div></div>`;
+      }).join("");
     }
 
-    Object.assign(window, { unlock, goTab, runSearch, saveBalance, pickUser, copyId, openProfile, closeModal, toggleBan, saveLinks, saveRules, saveNotice, addTask, delTask, clearAllTasks, setWd });
+    Object.assign(window, { unlock, goTab, saveFeeConfig, runSearch, pickUser, toggleBan, saveBalance, addTask, delTask, clearAllTasks, setWd });
+    renderTierInputs();
     if (sessionStorage.getItem(KEY) === "1") { document.getElementById("lockScreen").style.display = "none"; document.getElementById("app").style.display = "block"; startDb(); }
   </script>
 </body>
