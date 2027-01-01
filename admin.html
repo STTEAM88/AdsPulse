@@ -37,7 +37,7 @@
     .btn-bad { background: #dc2626; }
     .status { margin-top: 10px; font-size: 13px; font-weight: 800; color: #059669; }
 
-    .item-card { border: 1.5px solid var(--line); background: #fff7ed; border-radius: 16px; padding: 13px; margin-bottom: 10px; }
+    .item-card { border: 1.5px solid var(--line); background: #fff7ed; border-radius: 16px; padding: 13px; margin-bottom: 10px; cursor: pointer; }
     .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .item-sub { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 4px; }
     .pill { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 900; }
@@ -45,22 +45,28 @@
     .pill-bad { background: #fee2e2; color: #dc2626; }
     .pill-pend { background: #ffedd5; color: #c2410c; }
     .row-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(17,24,39,0.65); display: none; place-items: center; padding: 14px; z-index: 60; }
+    .modal-bg.open { display: grid; }
+    .modal { background: #fff; border: 1.5px solid var(--line); border-radius: 22px; padding: 18px; width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto; }
+    .m-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .m-close { border: 0; background: var(--or-soft); color: var(--or-deep); width: 32px; height: 32px; border-radius: 10px; font-weight: 900; cursor: pointer; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="stats">
       <div class="stat"><b id="stAvail">0</b><span>বর্তমান অ্যাড</span></div>
-      <div class="stat"><b id="stUsers">0</b><span>মোট ইউজার</span></div>
-      <div class="stat"><b id="stActive">0</b><span>অ্যাক্টিভ (২৪ঘণ্টা)</span></div>
-      <div class="stat"><b id="stHits">0 / 0৳</b><span>Slot A / B লগ</span></div>
+      <div class="stat"><b id="stLink1">0</b><span>Link 1 ইম্প্রেশন</span></div>
+      <div class="stat"><b id="stLink2">0</b><span>Link 2 ইম্প্রেশন</span></div>
+      <div class="stat"><b id="stActive">0 / 0</b><span>অ্যাক্টিভ / মোট ইউজার</span></div>
     </div>
 
     <div class="menu-grid">
       <button class="menu-btn active" onclick="openTab('tasks', this)">📋 টাস্ক পুশ</button>
-      <button class="menu-btn" onclick="openTab('links', this)">🔗 ২ লিংক</button>
-      <button class="menu-btn" onclick="openTab('users', this)">👥 ইউজার লিস্ট</button>
-      <button class="menu-btn" onclick="openTab('withdraws', this)">💸 উইথড্র</button>
+      <button class="menu-btn" onclick="openTab('links', this)">🔗 লিংক ও ইম্প্রেশন</button>
+      <button class="menu-btn" onclick="openTab('users', this)">👥 ইউজার প্রোফাইল</button>
+      <button class="menu-btn" onclick="openTab('withdraws', this)">💸 উইথড্র রিকোয়েস্ট</button>
     </div>
 
     <!-- TASKS -->
@@ -72,9 +78,9 @@
         <div class="grid-2">
           <div><label>কয়টা অ্যাড</label><input id="tCount" type="number" value="10" /></div>
           <div><label>রেট (৳)</label><input id="tReward" type="number" step="0.05" value="5.00" /></div>
-          <div><label>সময় (সেকেন্ড)</label><input id="tSec" type="number" value="20" /></div>
-          <div><label>Admin Share / Ad (৳)</label><input id="adminAdShare" type="number" step="0.05" value="0.50" /></div>
         </div>
+        <label>সময় (সেকেন্ড)</label>
+        <input id="tSec" type="number" value="20" />
         <div class="row-actions">
           <button class="btn btn-ok" id="pushTaskBtn" style="flex:1;">Save & Publish (যুক্ত করুন)</button>
           <button class="btn btn-bad" id="clearTasksBtn">সব টাস্ক ক্লিয়ার</button>
@@ -88,7 +94,7 @@
       </div>
 
       <div class="card">
-        <h3>সাধারণ সেটিংস</h3>
+        <h3>উইথড্র ও রেফারেল সেটিংস</h3>
         <div class="grid-2">
           <div><label>Minimum Withdraw (৳)</label><input id="minWithdraw" type="number" value="50" /></div>
           <div><label>Referral Limit</label><input id="referralLimit" type="number" value="0" /></div>
@@ -100,25 +106,26 @@
       </div>
     </div>
 
-    <!-- LINKS -->
+    <!-- LINKS & IMPRESSIONS -->
     <div id="tab-links" style="display:none;">
       <div class="card">
-        <h2>দুই ডিরেক্ট লিংক (৫০/৫০ রোটেশন)</h2>
+        <h2>দুই ডিরেক্ট লিংক (সমান রোটেশন)</h2>
         <label>Link 1 (URL)</label>
         <input id="adminALink" placeholder="https://..." />
         <label>Link 2 (URL)</label>
         <input id="adminBLink" placeholder="https://..." />
         <label>Rotation Mode</label>
         <select id="adminSplitMode">
-          <option value="50_50">50/50 Alternate</option>
+          <option value="50_50">Alternate (Link 1 → Link 2 → Link 1 → Link 2)</option>
           <option value="A_only">Link 1 Only</option>
           <option value="B_only">Link 2 Only</option>
         </select>
         <button class="btn" id="saveLinksBtn">Save Links</button>
         <div id="linksStatus" class="status"></div>
       </div>
+
       <div class="card">
-        <h3>ইম্প্রেশন লগ (UID অনুযায়ী)</h3>
+        <h3>মোট ইম্প্রেশন লগ (UID অনুযায়ী)</h3>
         <div id="logsBox">লোড হচ্ছে...</div>
       </div>
     </div>
@@ -134,8 +141,9 @@
         <button class="btn" id="saveUserBtn">Update Balance</button>
         <div id="userStatus" class="status"></div>
       </div>
+
       <div class="card">
-        <h3>সব ইউজারের লিস্ট (অ্যাক্টিভ / রেফার / ব্যালেন্স / আজকের কাজ)</h3>
+        <h3>ইউজার প্রোফাইল কার্ড (চাপলে সম্পূর্ণ লিস্ট দেখুন)</h3>
         <div id="usersBox">লোড হচ্ছে...</div>
       </div>
     </div>
@@ -149,6 +157,17 @@
     </div>
   </div>
 
+  <!-- User Profile Detail Modal -->
+  <div class="modal-bg" id="userModal">
+    <div class="modal">
+      <div class="m-head">
+        <h3 id="umTitle" style="margin:0;">ইউজার প্রোফাইল</h3>
+        <button class="m-close" onclick="document.getElementById('userModal').classList.remove('open')">✕</button>
+      </div>
+      <div id="umBody"></div>
+    </div>
+  </div>
+
   <script src="./firebase-config.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
@@ -156,7 +175,7 @@
 
     const db = getFirestore(initializeApp(window.ADSPULSE_FIREBASE_CONFIG));
     const dayKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
-    let tasks = [];
+    let tasks = [], usersCache = [], withdrawsCache = [], logsCache = [];
 
     window.openTab = (name, btn) => {
       ["tasks", "links", "users", "withdraws"].forEach(t => {
@@ -170,7 +189,7 @@
       stAvail.textContent = tasks.length;
       taskListCount.textContent = tasks.length;
       taskListBox.innerHTML = tasks.length ? tasks.map((t, idx) => `
-        <div class="item-card">
+        <div class="item-card" style="cursor:default;">
           <div class="item-top">
             <div><b>#${idx + 1} ${t.title}</b> • ${t.sec}s • +${Number(t.reward).toFixed(2)} ৳</div>
             <button class="btn-sm btn-bad" onclick="removeTask(${idx})">মুছুন</button>
@@ -180,20 +199,12 @@
     }
 
     async function syncTasks(msg) {
-      await setDoc(doc(db, "config", "main"), {
-        dayKey: dayKey(),
-        tasks,
-        adminAdShare: Number(adminAdShare.value || 0.5),
-        updatedAt: Date.now()
-      }, { merge: true });
+      await setDoc(doc(db, "config", "main"), { dayKey: dayKey(), tasks, updatedAt: Date.now() }, { merge: true });
       renderTasksBox();
       taskStatus.textContent = msg;
     }
 
-    window.removeTask = async (idx) => {
-      tasks.splice(idx, 1);
-      await syncTasks("একটি টাস্ক মুছে ফেলা হয়েছে।");
-    };
+    window.removeTask = async (idx) => { tasks.splice(idx, 1); await syncTasks("একটি টাস্ক মুছে ফেলা হয়েছে।"); };
 
     pushTaskBtn.addEventListener("click", async () => {
       const title = tTitle.value.trim() || "স্পন্সর অ্যাড";
@@ -201,17 +212,12 @@
       const reward = Math.max(0.05, Number(tReward.value || 1));
       const sec = Math.max(5, Number(tSec.value || 20));
       const stamp = Date.now();
-      for (let i = 0; i < count; i++) {
-        tasks.push({ id: `t_${stamp}_${i}`, title, sec, reward });
-      }
+      for (let i = 0; i < count; i++) tasks.push({ id: `t_${stamp}_${i}`, title, sec, reward });
       tTitle.value = "";
       await syncTasks(`${count}টি নতুন টাস্ক লাইভ হয়েছে! মোট: ${tasks.length}টি।`);
     });
 
-    clearTasksBtn.addEventListener("click", async () => {
-      tasks = [];
-      await syncTasks("সব টাস্ক ক্লিয়ার করা হয়েছে।");
-    });
+    clearTasksBtn.addEventListener("click", async () => { tasks = []; await syncTasks("সব টাস্ক ক্লিয়ার করা হয়েছে।"); });
 
     saveSettingsBtn.addEventListener("click", async () => {
       settingsStatus.textContent = "Saving...";
@@ -243,12 +249,33 @@
       userStatus.textContent = `Updated ${uid} → ${bal} ৳`;
     });
 
+    window.openUserProfile = (uid) => {
+      const u = usersCache.find(x => x.id === uid);
+      if (!u) return;
+      const uLogs = logsCache.filter(x => String(x.userId) === uid);
+      const uWds = withdrawsCache.filter(x => String(x.userId) === uid);
+      umTitle.textContent = `প্রোফাইল: ${u.id}`;
+      umBody.innerHTML = `
+        <div class="item-card" style="cursor:default;">
+          <div><b>ব্যালেন্স:</b> ${Number(u.balance || 0).toFixed(2)} ৳</div>
+          <div><b>মোট আয়:</b> ${Number(u.earned || 0).toFixed(2)} ৳</div>
+          <div><b>আজকের কাজ:</b> ${u.doneToday}টি</div>
+          <div><b>রেফারেল:</b> ${Number(u.referrals || 0)} জন</div>
+          <div><b>স্ট্যাটাস:</b> ${u.isActive ? "Active" : "Inactive"}</div>
+        </div>
+        <h3 style="margin-top:12px;">ইম্প্রেশন হিস্ট্রি (${uLogs.length})</h3>
+        ${uLogs.slice(0, 10).map(l => `<div class="item-card" style="cursor:default;"><div class="item-top"><b>${l.adTitle || "অ্যাড"}</b><span>Link ${l.adminOwner || "A"} • ${l.stayedSec || 0}s</span></div></div>`).join("") || `<div class="item-sub">লগ নেই</div>`}
+        <h3 style="margin-top:12px;">উইথড্র হিস্ট্রি (${uWds.length})</h3>
+        ${uWds.map(w => `<div class="item-card" style="cursor:default;"><div class="item-top"><b>${w.method} • ${w.amount} ৳</b><span>${w.status}</span></div><div class="item-sub">${w.wallet}</div></div>`).join("") || `<div class="item-sub">উইথড্র নেই</div>`}
+      `;
+      userModal.classList.add("open");
+    };
+
     (async () => {
       const snap = await getDoc(doc(db, "config", "main"));
       if (snap.exists()) {
         const d = snap.data();
         if (Array.isArray(d.tasks)) tasks = d.tasks;
-        if (d.adminAdShare !== undefined) adminAdShare.value = d.adminAdShare;
         if (d.minWithdraw !== undefined) minWithdraw.value = d.minWithdraw;
         if (d.referralLimit !== undefined) referralLimit.value = d.referralLimit;
         if (d.noticeText !== undefined) noticeText.value = d.noticeText;
@@ -261,43 +288,42 @@
 
     onSnapshot(collection(db, "users"), (snap) => {
       const now = Date.now(), today = dayKey();
-      let total = 0, active = 0, rows = [];
+      let active = 0;
+      usersCache = [];
       snap.forEach((d) => {
-        total++;
         const u = d.data();
         const isActive = now - Number(u.lastActiveAt || u.updatedAt || 0) < 86400000;
         if (isActive) active++;
-        const doneToday = u.day === today ? Number(u.todayDoneCount || 0) : 0;
-        rows.push({ id: d.id, ...u, isActive, doneToday });
+        usersCache.push({ id: d.id, ...u, isActive, doneToday: u.day === today ? Number(u.todayDoneCount || 0) : 0 });
       });
-      stUsers.textContent = total;
-      stActive.textContent = active;
-      usersBox.innerHTML = rows.length ? rows.map(u => `
-        <div class="item-card">
+      stActive.textContent = `${active} / ${usersCache.length}`;
+      usersBox.innerHTML = usersCache.length ? usersCache.map(u => `
+        <div class="item-card" onclick="openUserProfile('${u.id}')">
           <div class="item-top">
-            <div><b>ID: ${u.id}</b> • ব্যালেন্স: ${Number(u.balance || 0).toFixed(2)} ৳</div>
+            <div><b>ID: ${u.id}</b> • ${Number(u.balance || 0).toFixed(2)} ৳</div>
             <span class="pill ${u.isActive ? "pill-ok" : "pill-bad"}">${u.isActive ? "Active" : "Inactive"}</span>
           </div>
-          <div class="item-sub">আজকের কাজ: ${u.doneToday}টি • মোট আয়: ${Number(u.earned || 0).toFixed(2)} ৳ • রেফারেল: ${Number(u.referrals || 0)} জন</div>
+          <div class="item-sub">আজকের কাজ: ${u.doneToday}টি • রেফারেল: ${Number(u.referrals || 0)} জন • চাপুন বিস্তারিত দেখতে</div>
         </div>
       `).join("") : "কোনো ইউজার নেই।";
     });
 
     onSnapshot(collection(db, "ad_impressions"), (snap) => {
-      let aCnt = 0, bCnt = 0, sum = 0, logs = [];
+      let l1 = 0, l2 = 0;
+      logsCache = [];
       snap.forEach((d) => {
         const x = d.data();
-        sum += Number(x.adminShare || 0);
-        if (x.adminOwner === "B") bCnt++; else aCnt++;
-        logs.push(x);
+        if (x.adminOwner === "B") l2++; else l1++;
+        logsCache.push(x);
       });
-      stHits.textContent = `${aCnt}/${bCnt} • ${sum.toFixed(1)}৳`;
-      logs.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-      logsBox.innerHTML = logs.slice(0, 25).map(x => `
-        <div class="item-card">
+      stLink1.textContent = l1;
+      stLink2.textContent = l2;
+      logsCache.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+      logsBox.innerHTML = logsCache.slice(0, 30).map(x => `
+        <div class="item-card" style="cursor:default;">
           <div class="item-top">
-            <div><b>UID: ${x.userId || "-"}</b> • Slot ${x.adminOwner || "A"}</div>
-            <span class="pill pill-ok">+${Number(x.adminShare || 0).toFixed(2)} ৳</span>
+            <div><b>UID: ${x.userId || "-"}</b> • ${x.adminOwner === "B" ? "Link 2" : "Link 1"}</div>
+            <span class="pill pill-ok">${x.stayedSec || 0}s stayed</span>
           </div>
           <div class="item-sub">${x.adTitle || "স্পন্সর অ্যাড"}</div>
         </div>
@@ -305,15 +331,14 @@
     });
 
     onSnapshot(collection(db, "withdraws"), (snap) => {
-      if (snap.empty) return (withdrawBox.textContent = "কোনো উইথড্র রিকোয়েস্ট নেই।");
-      const items = [];
-      snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
-      items.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-      withdrawBox.innerHTML = items.map(w => {
+      withdrawsCache = [];
+      snap.forEach((d) => withdrawsCache.push({ id: d.id, ...d.data() }));
+      withdrawsCache.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+      withdrawBox.innerHTML = withdrawsCache.length ? withdrawsCache.map(w => {
         const s = String(w.status || "pending").toLowerCase();
         const cls = s === "approved" ? "pill-ok" : (s === "rejected" ? "pill-bad" : "pill-pend");
         return `
-          <div class="item-card">
+          <div class="item-card" style="cursor:default;">
             <div class="item-top">
               <div><b>${w.method || "WALLET"} • ${Number(w.amount || 0)} ৳</b></div>
               <span class="pill ${cls}">${s}</span>
@@ -326,12 +351,10 @@
               </div>
             ` : ""}
           </div>`;
-      }).join("");
+      }).join("") : "কোনো উইথড্র রিকোয়েস্ট নেই।";
     });
 
-    window.setWd = async (id, status) => {
-      await updateDoc(doc(db, "withdraws", id), { status, updatedAt: Date.now() });
-    };
+    window.setWd = async (id, status) => { await updateDoc(doc(db, "withdraws", id), { status, updatedAt: Date.now() }); };
   </script>
 </body>
 </html>
