@@ -121,9 +121,28 @@
     .m-close { border: 0; background: var(--or-soft); color: var(--or-deep); width: 32px; height: 32px; border-radius: 10px; font-weight: 900; cursor: pointer; }
     .btn-confirm-or { width: 100%; margin-top: 14px; padding: 13px; border: 0; border-radius: 14px; background: linear-gradient(135deg, #fb923c, var(--or-deep)); color: #fff; font-size: 14px; font-weight: 900; cursor: pointer; }
     .item-row { padding: 10px 12px; border-radius: 12px; background: #fff7ed; border: 1px solid var(--line); margin-bottom: 8px; display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; }
+
+    #banScreen {
+      position: fixed; inset: 0; z-index: 9999; display: none; place-items: center; padding: 20px;
+      background: #111827; color: #fff; text-align: center;
+    }
+    #banScreen.open { display: grid; }
+    .ban-box {
+      max-width: 360px; background: #1f2937; border: 1.5px solid #ef4444;
+      border-radius: 22px; padding: 24px;
+    }
+    .ban-box h2 { margin: 0 0 8px; color: #f87171; }
+    .ban-box p { margin: 0; font-size: 13px; line-height: 1.6; color: #e5e7eb; }
   </style>
 </head>
 <body>
+  <div id="banScreen">
+    <div class="ban-box">
+      <h2>🚫 অ্যাকাউন্ট ব্যান করা হয়েছে</h2>
+      <p id="banText">আপনার আইডি অ্যাডমিন কর্তৃক স্থায়ীভাবে ব্লক করা হয়েছে। কোনো কাজ বা উইথড্র করা যাবে না।</p>
+    </div>
+  </div>
+
   <div class="topbar">
     <div class="brand">
       <img class="brand-img" src="./file_00000000f890921196454361e5087128.png" alt="AdsPulse" onerror="this.style.display='none'" />
@@ -249,11 +268,18 @@
     const CFG_KEY = "adspulse_cfg_v14";
     const getDayKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
     const cfg = Object.assign({ minRefs: 0, minWithdraw: null, referralBonus: REFERRAL_BONUS_TK, adminALink: "", adminBLink: "", adminSplitMode: "50_50", noticeTitle: "📢 AdsPulse নোটিশ", noticeText: "✨ স্বাগতম AdsPulse-এ!\n• রেফার করুন, প্রতি রেফারে ২৯ টাকা বোনাস!", tasks: [] }, JSON.parse(localStorage.getItem(CFG_KEY) || "{}"));
-    let st = Object.assign({ balance: 0, earned: 0, adsCount: 0, withdrawCount: 0, day: getDayKey(), doneIds: [], taskProgress: {}, bonusesClaimed: { tg: false, fb: false, tt: false }, bonusesOpened: { tg: false, fb: false, tt: false }, referrals: 0, withdrawRecords: [], tx: [], turn: 0 }, JSON.parse(localStorage.getItem(ST_KEY) || "{}"));
+    let st = Object.assign({ balance: 0, earned: 0, adsCount: 0, withdrawCount: 0, day: getDayKey(), doneIds: [], taskProgress: {}, bonusesClaimed: { tg: false, fb: false, tt: false }, bonusesOpened: { tg: false, fb: false, tt: false }, referrals: 0, withdrawRecords: [], tx: [], turn: 0, banned: false }, JSON.parse(localStorage.getItem(ST_KEY) || "{}"));
     if (st.day !== getDayKey()) { st.day = getDayKey(); st.doneIds = []; st.taskProgress = {}; }
 
     let pay = { method: "bKash", min: 100 }, activeTask = null, awayStart = 0, tickTimer = null, db = null;
     const saveLocal = () => { localStorage.setItem(ST_KEY, JSON.stringify(st)); render(); bind3DCards(); };
+
+    function applyBan(isBanned) {
+      st.banned = Boolean(isBanned);
+      document.getElementById("banText").textContent = `আপনার আইডি (${uid}) অ্যাডমিন কর্তৃক স্থায়ীভাবে ব্লক করা হয়েছে। কোনো কাজ বা উইথড্র করা যাবে না।`;
+      document.getElementById("banScreen").classList.toggle("open", st.banned);
+      if (st.banned) { clearInterval(tickTimer); tickTimer = null; activeTask = null; }
+    }
 
     function bind3DCards() {
       document.querySelectorAll(".card-3d").forEach((el) => {
@@ -268,10 +294,11 @@
     const getActiveMinWithdraw = () => (cfg.minWithdraw !== null && cfg.minWithdraw !== undefined && !Number.isNaN(Number(cfg.minWithdraw))) ? Number(cfg.minWithdraw) : Number(pay.min || 100);
     function syncMethodSelect() { const sel = document.getElementById("wMethod"); pay = { method: sel.value, min: Number(sel.options[sel.selectedIndex]?.dataset?.baseMin || 100) }; render(); }
     function refreshMethodLabels(minReq) { const sel = document.getElementById("wMethod"); Array.from(sel.options).forEach(opt => { const m = cfg.minWithdraw !== null && cfg.minWithdraw !== undefined ? minReq : Number(opt.dataset.baseMin || 100); opt.textContent = `${opt.value} (Min ${m})`; }); }
-    function openExternalUrl(url) { if (!url) return; if (tg?.openLink) tg.openLink(url); else window.open(url, "_blank", "noopener,noreferrer"); }
+    function openExternalUrl(url) { if (!url || st.banned) return; if (tg?.openLink) tg.openLink(url); else window.open(url, "_blank", "noopener,noreferrer"); }
     function openSupportTelegram() { const url = `https://t.me/${SUPPORT_USERNAME}`; if (tg?.openTelegramLink) tg.openTelegramLink(url); else openExternalUrl(url); }
 
     function shareRef() {
+      if (st.banned) return;
       const refCode = tgUser?.id ? `ref_tg_${tgUser.id}` : `ref_${uid}`;
       const link = `https://t.me/${BOT_USERNAME}?start=${refCode}`;
       const text = "AdsPulse-এ জয়েন করুন এবং রেফার বোনাস ২৯ টাকা নিন!";
@@ -296,10 +323,10 @@
       }
       activeTask = null;
     }
-    document.addEventListener("visibilitychange", () => { if (!activeTask) return; if (document.hidden) awayStart = Date.now(); else stopActiveTaskTimer("paused"); });
+    document.addEventListener("visibilitychange", () => { if (!activeTask || st.banned) return; if (document.hidden) awayStart = Date.now(); else stopActiveTaskTimer("paused"); });
 
     function startTaskInCard(id, title, sec, reward) {
-      if (st.doneIds.includes(id)) return;
+      if (st.banned || st.doneIds.includes(id)) return;
       const rot = pickRotatedAd(); if (!rot.url) return alert("অ্যাডমিন প্যানেলে আগে Direct Link সেট করুন।");
       stopActiveTaskTimer("paused");
       const targetSec = Math.max(5, Number(sec || 20));
@@ -308,7 +335,7 @@
       activeTask = { id, title, sec: targetSec, reward: Number(reward || 1), owner: cur.owner }; awayStart = Date.now(); saveLocal();
       clearInterval(tickTimer);
       tickTimer = setInterval(() => {
-        if (!activeTask || activeTask.id !== id) return;
+        if (st.banned || !activeTask || activeTask.id !== id) return;
         const p = st.taskProgress[id]; if (!p || p.status !== "running") return;
         p.watchedSec = Math.min(targetSec, Number(p.watchedSec || 0) + 1);
         if (p.watchedSec >= targetSec) { p.status = "ready"; clearInterval(tickTimer); tickTimer = null; activeTask = null; }
@@ -318,7 +345,7 @@
     }
 
     async function claimTask(id, title, sec, reward) {
-      if (st.doneIds.includes(id)) return;
+      if (st.banned || st.doneIds.includes(id)) return;
       const targetSec = Math.max(5, Number(sec || 20));
       const p = st.taskProgress[id], watched = Number(p?.watchedSec || 0);
       if (watched < targetSec) return alert(`এখনো ${targetSec - watched} সেকেন্ড বাকি আছে।`);
@@ -333,11 +360,12 @@
       }
     }
 
-    function openBonusLink(key) { const item = BONUS_ITEMS[key]; if (!item) return; st.bonusesOpened[key] = true; saveLocal(); if (key === "tg" && tg?.openTelegramLink) tg.openTelegramLink(item.url); else openExternalUrl(item.url); }
-    async function claimBonus(key) { const item = BONUS_ITEMS[key]; if (!item || st.bonusesClaimed[key]) return; if (!st.bonusesOpened[key]) return alert("আগে জয়েন/ফলো বাটনে চাপুন।"); st.bonusesClaimed[key] = true; st.balance = +(st.balance + item.reward).toFixed(2); st.earned = +(st.earned + item.reward).toFixed(2); st.tx.unshift({ title: `${item.title} (+${item.reward.toFixed(2)} ৳)`, status: "BONUS" }); saveLocal(); }
+    function openBonusLink(key) { if (st.banned) return; const item = BONUS_ITEMS[key]; if (!item) return; st.bonusesOpened[key] = true; saveLocal(); if (key === "tg" && tg?.openTelegramLink) tg.openTelegramLink(item.url); else openExternalUrl(item.url); }
+    async function claimBonus(key) { if (st.banned) return; const item = BONUS_ITEMS[key]; if (!item || st.bonusesClaimed[key]) return; if (!st.bonusesOpened[key]) return alert("আগে জয়েন/ফলো বাটনে চাপুন।"); st.bonusesClaimed[key] = true; st.balance = +(st.balance + item.reward).toFixed(2); st.earned = +(st.earned + item.reward).toFixed(2); st.tx.unshift({ title: `${item.title} (+${item.reward.toFixed(2)} ৳)`, status: "BONUS" }); saveLocal(); }
 
     function go(t) { ["home","task","withdraw","profile"].forEach(x => { document.getElementById("tab-" + x).style.display = x === t ? "block" : "none"; document.getElementById("n-" + x)?.classList.toggle("active", x === t); }); bind3DCards(); }
     async function submitWithdraw() {
+      if (st.banned) return;
       const minReq = getActiveMinWithdraw();
       if (Number(st.referrals || 0) < Number(cfg.minRefs || 0)) return alert(`উইথড্র করতে কমপক্ষে ${cfg.minRefs} জন রেফারেল লাগবে।`);
       const amt = Number(document.getElementById("wAmt").value), acc = document.getElementById("wAcc").value.trim();
@@ -397,6 +425,7 @@
     }
 
     Object.assign(window, { go, startTaskInCard, claimTask, syncMethodSelect, submitWithdraw, shareRef, showNotice, closeNotice, openInfoModal, openSupportTelegram, openBonusLink, claimBonus });
+    applyBan(st.banned);
     render(); bind3DCards(); showNotice();
 
     if (window.ADSPULSE_FIREBASE_CONFIG?.apiKey) {
@@ -404,7 +433,7 @@
       const userRef = doc(db, "users", uid);
       getDoc(userRef).then(async (snap) => {
         if (!snap.exists()) {
-          await setDoc(userRef, { uid, name: displayName, bot: BOT_USERNAME, source: isTelegramMiniApp ? "telegram_mini_app" : "web", referredBy: startParam || null, balance: 0, earned: 0, referrals: 0, createdAt: Date.now(), lastActiveAt: Date.now() }, { merge: true });
+          await setDoc(userRef, { uid, name: displayName, bot: BOT_USERNAME, source: isTelegramMiniApp ? "telegram_mini_app" : "web", referredBy: startParam || null, balance: 0, earned: 0, referrals: 0, banned: false, createdAt: Date.now(), lastActiveAt: Date.now() }, { merge: true });
           if (startParam.startsWith("ref_")) {
             await addDoc(collection(db, "referral_events"), { refereeId: uid, referrerRaw: startParam, bonus: REFERRAL_BONUS_TK, createdAt: Date.now() }).catch(() => {});
           }
@@ -428,6 +457,7 @@
 
       onSnapshot(userRef, (snap) => {
         if (!snap.exists()) return; const d = snap.data();
+        if (typeof d.banned === "boolean") applyBan(d.banned);
         if (typeof d.balance === "number") st.balance = +d.balance.toFixed(2);
         if (typeof d.earned === "number") st.earned = +d.earned.toFixed(2);
         if (typeof d.referrals === "number") st.referrals = Number(d.referrals);
