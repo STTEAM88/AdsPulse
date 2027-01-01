@@ -25,13 +25,15 @@
     .tab { border: 1.5px solid var(--line); background: #fff; color: var(--text); border-radius: 16px; padding: 11px 8px; font-size: 12px; font-weight: 900; cursor: pointer; }
     .tab.active { background: linear-gradient(135deg, #fb923c, var(--or-deep)); color: #fff; border-color: transparent; }
     .card { background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; padding: 16px; margin-bottom: 12px; box-shadow: 0 12px 26px rgba(194,65,12,0.09); }
-    .card-title { font-size: 15px; font-weight: 900; color: var(--or-deep); margin: 0 0 12px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .card-title { font-size: 15px; font-weight: 900; color: var(--or-deep); margin: 0; }
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12px; font-weight: 800; color: var(--text); margin-bottom: 5px; }
     .inp, .sel, .ta { width: 100%; border: 1.5px solid var(--line); background: #fff7ed; border-radius: 14px; padding: 11px 13px; font-size: 13px; font-weight: 700; color: var(--text); outline: none; }
     .search-row { display: flex; gap: 8px; }
     .search-row .inp { flex: 1; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .btn { border: 0; border-radius: 14px; padding: 12px 14px; font-size: 13px; font-weight: 900; cursor: pointer; color: #fff; background: linear-gradient(135deg, #fb923c, var(--or-deep)); }
     .btn-ok { background: linear-gradient(135deg, #10b981, #059669); }
     .btn-bad { background: linear-gradient(135deg, #ef4444, #b91c1c); }
@@ -82,7 +84,7 @@
 
     <div id="sec-users">
       <div class="card">
-        <div class="card-title">💰 ম্যানুয়াল ব্যালেন্স আপডেট</div>
+        <div class="card-head"><h3 class="card-title">💰 ম্যানুয়াল ব্যালেন্স আপডেট</h3></div>
         <div class="field">
           <label for="balUid">🆔 ইউজার আইডি (সংখ্যা দিলে অটো tg_ যুক্ত হবে)</label>
           <input id="balUid" class="inp" placeholder="যেমন: 7312333117 বা tg_7312333117" />
@@ -96,7 +98,7 @@
       </div>
 
       <div class="card">
-        <div class="card-title">🔍 ইউজার সার্চ, প্রোফাইল ও ব্যান</div>
+        <div class="card-head"><h3 class="card-title">🔍 ইউজার সার্চ, প্রোফাইল ও ব্যান</h3></div>
         <div class="field">
           <label for="qUser">🔎 নাম বা Telegram ID দিয়ে খুঁজুন</label>
           <div class="search-row">
@@ -110,7 +112,7 @@
 
     <div id="sec-tasks" style="display:none;">
       <div class="card">
-        <div class="card-title">🔗 Direct Link ও Rotation</div>
+        <div class="card-head"><h3 class="card-title">🔗 Direct Link ও Rotation</h3></div>
         <div class="field"><label for="linkA">🅰️ Admin A Direct Link</label><input id="linkA" class="inp" placeholder="https://..." /></div>
         <div class="field"><label for="linkB">🅱️ Admin B Direct Link</label><input id="linkB" class="inp" placeholder="https://..." /></div>
         <div class="field"><label for="splitMode">🔄 Rotation Mode</label><select id="splitMode" class="sel"><option value="50_50">50/50 Rotation</option><option value="A_only">A Only</option><option value="B_only">B Only</option></select></div>
@@ -119,7 +121,7 @@
       </div>
 
       <div class="card">
-        <div class="card-title">📏 উইথড্র ও রেফার নিয়ম</div>
+        <div class="card-head"><h3 class="card-title">📏 উইথড্র ও রেফার নিয়ম</h3></div>
         <div class="row-2">
           <div class="field"><label for="minWd">💸 Min Withdraw (৳)</label><input id="minWd" class="inp" type="number" /></div>
           <div class="field"><label for="refLim">👥 Referral Limit</label><input id="refLim" class="inp" type="number" /></div>
@@ -130,27 +132,32 @@
       </div>
 
       <div class="card">
-        <div class="card-title">📢 নোটিশ সেটিংস</div>
+        <div class="card-head"><h3 class="card-title">📢 নোটিশ সেটিংস</h3></div>
         <div class="field"><label for="noticeTxt">📝 নোটিশ বার্তা</label><textarea id="noticeTxt" class="ta" rows="3"></textarea></div>
         <button class="btn" style="width:100%;" onclick="saveNotice()">💾 নোটিশ সেভ করুন</button>
         <div id="noticeMsg" class="msg"></div>
       </div>
 
       <div class="card">
-        <div class="card-title">🎬 টাস্ক লিস্ট</div>
+        <div class="card-head">
+          <h3 class="card-title">🎬 টাস্ক লিস্ট (<span id="taskTotalCount">0</span>)</h3>
+          <button class="btn btn-bad" style="padding:7px 11px;font-size:11px;" onclick="clearAllTasks()">🗑️ সব ডিলিট</button>
+        </div>
         <div class="field"><label for="tTitle">🏷️ টাস্কের নাম</label><input id="tTitle" class="inp" placeholder="স্পন্সর অ্যাড" /></div>
-        <div class="row-2">
+        <div class="row-3">
+          <div class="field"><label for="tQty">🔢 কয়টা টাস্ক</label><input id="tQty" class="inp" type="number" min="1" max="500" value="1" /></div>
           <div class="field"><label for="tSec">⏱️ সময় (সেকেন্ড)</label><input id="tSec" class="inp" type="number" value="20" /></div>
           <div class="field"><label for="tRew">💎 রিওয়ার্ড (৳)</label><input id="tRew" class="inp" type="number" step="0.5" value="2" /></div>
         </div>
         <button class="btn btn-ok" style="width:100%;" onclick="addTask()">➕ টাস্ক যোগ ও সেভ করুন</button>
+        <div id="taskMsg" class="msg"></div>
         <div id="taskList" class="list"></div>
       </div>
     </div>
 
     <div id="sec-wd" style="display:none;">
       <div class="card">
-        <div class="card-title">💳 উইথড্র রিকোয়েস্ট</div>
+        <div class="card-head"><h3 class="card-title">💳 উইথড্র রিকোয়েস্ট</h3></div>
         <div id="wdList" class="list"></div>
       </div>
     </div>
@@ -245,9 +252,45 @@
     async function saveLinks() { cfg.adminALink = document.getElementById("linkA").value.trim(); cfg.adminBLink = document.getElementById("linkB").value.trim(); cfg.adminSplitMode = document.getElementById("splitMode").value; await setDoc(doc(db, "config", "main"), { adminALink: cfg.adminALink, adminBLink: cfg.adminBLink, adminSplitMode: cfg.adminSplitMode }, { merge: true }); document.getElementById("linkMsg").textContent = "✅ লিংক সেভ হয়েছে!"; }
     async function saveRules() { cfg.minWithdraw = Number(document.getElementById("minWd").value || 100); cfg.referralLimit = Number(document.getElementById("refLim").value || 0); cfg.referralBonus = Number(document.getElementById("refBonus").value || 29); await setDoc(doc(db, "config", "main"), { minWithdraw: cfg.minWithdraw, referralLimit: cfg.referralLimit, referralBonus: cfg.referralBonus }, { merge: true }); document.getElementById("ruleMsg").textContent = "✅ নিয়ম সেভ হয়েছে!"; }
     async function saveNotice() { cfg.noticeText = document.getElementById("noticeTxt").value; await setDoc(doc(db, "config", "main"), { noticeText: cfg.noticeText }, { merge: true }); document.getElementById("noticeMsg").textContent = "✅ নোটিশ সেভ হয়েছে!"; }
-    async function addTask() { const title = document.getElementById("tTitle").value.trim(), sec = Math.max(5, Number(document.getElementById("tSec").value || 20)), reward = Number(document.getElementById("tRew").value || 1); if (!title) return alert("টাস্কের নাম দিন।"); cfg.tasks = [...(cfg.tasks || []), { id: "t_" + Date.now(), title, sec, reward }]; await setDoc(doc(db, "config", "main"), { tasks: cfg.tasks }, { merge: true }); document.getElementById("tTitle").value = ""; }
-    async function delTask(i) { cfg.tasks.splice(i, 1); await setDoc(doc(db, "config", "main"), { tasks: cfg.tasks }, { merge: true }); }
-    function renderTasks() { const list = cfg.tasks || []; document.getElementById("taskList").innerHTML = list.map((t, i) => `<div class="item"><div class="item-top"><div><b>🎬 ${t.title}</b><div class="item-meta">⏱️ ${t.sec}s • 💎 +${Number(t.reward || 0).toFixed(2)} ৳</div></div><button class="btn btn-bad" style="padding:7px 11px;font-size:11px;" onclick="delTask(${i})">🗑️ ডিলিট</button></div></div>`).join("") || `<div class="item-meta">কোনো টাস্ক নেই।</div>`; }
+
+    async function addTask() {
+      const baseTitle = document.getElementById("tTitle").value.trim();
+      const qty = Math.min(500, Math.max(1, Math.floor(Number(document.getElementById("tQty").value || 1))));
+      const sec = Math.max(5, Number(document.getElementById("tSec").value || 20));
+      const reward = Number(document.getElementById("tRew").value || 1);
+      if (!baseTitle) return alert("টাস্কের নাম দিন।");
+
+      const now = Date.now();
+      const batch = [];
+      for (let i = 1; i <= qty; i++) {
+        const title = qty > 1 ? `${baseTitle} #${i}` : baseTitle;
+        batch.push({ id: `t_${now}_${i}_${Math.random().toString(36).slice(2, 6)}`, title, sec, reward });
+      }
+      cfg.tasks = [...(cfg.tasks || []), ...batch];
+      await setDoc(doc(db, "config", "main"), { tasks: cfg.tasks }, { merge: true });
+      document.getElementById("tTitle").value = "";
+      document.getElementById("tQty").value = "1";
+      document.getElementById("taskMsg").textContent = `✅ একসাথে ${qty}টি টাস্ক যোগ ও সেভ হয়েছে!`;
+    }
+
+    async function delTask(i) {
+      cfg.tasks.splice(i, 1);
+      await setDoc(doc(db, "config", "main"), { tasks: cfg.tasks }, { merge: true });
+    }
+
+    async function clearAllTasks() {
+      if (!cfg.tasks?.length) return;
+      if (!confirm(`মোট ${cfg.tasks.length}টি টাস্ক একবারে ডিলিট করতে চান?`)) return;
+      cfg.tasks = [];
+      await setDoc(doc(db, "config", "main"), { tasks: [] }, { merge: true });
+      document.getElementById("taskMsg").textContent = "✅ সব টাস্ক ডিলিট করা হয়েছে।";
+    }
+
+    function renderTasks() {
+      const list = cfg.tasks || [];
+      document.getElementById("taskTotalCount").textContent = list.length;
+      document.getElementById("taskList").innerHTML = list.map((t, i) => `<div class="item"><div class="item-top"><div><b>🎬 ${t.title}</b><div class="item-meta">⏱️ ${t.sec}s • 💎 +${Number(t.reward || 0).toFixed(2)} ৳</div></div><button class="btn btn-bad" style="padding:7px 11px;font-size:11px;" onclick="delTask(${i})">🗑️ ডিলিট</button></div></div>`).join("") || `<div class="item-meta">কোনো টাস্ক নেই।</div>`;
+    }
 
     async function setWd(id, status) {
       if (!confirm(`এই উইথড্রটি স্থায়ীভাবে ${status.toUpperCase()} করতে চান?`)) return;
@@ -263,7 +306,7 @@
       }).join("") || `<div class="item-meta">কোনো উইথড্র রিকোয়েস্ট নেই।</div>`;
     }
 
-    Object.assign(window, { unlock, goTab, runSearch, saveBalance, pickUser, copyId, openProfile, closeModal, toggleBan, saveLinks, saveRules, saveNotice, addTask, delTask, setWd });
+    Object.assign(window, { unlock, goTab, runSearch, saveBalance, pickUser, copyId, openProfile, closeModal, toggleBan, saveLinks, saveRules, saveNotice, addTask, delTask, clearAllTasks, setWd });
     if (sessionStorage.getItem(KEY) === "1") { document.getElementById("lockScreen").style.display = "none"; document.getElementById("app").style.display = "block"; startDb(); }
   </script>
 </body>
