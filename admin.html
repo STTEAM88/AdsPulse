@@ -8,353 +8,514 @@
     :root {
       --bg: #fffaf5; --card: #ffffff; --or: #f97316; --or-deep: #c2410c;
       --or-soft: #ffedd5; --line: #fed7aa; --text: #1f2937; --muted: #6b7280;
+      --ok: #059669; --bad: #dc2626;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; padding: 14px; background: radial-gradient(circle at top, #ffedd5 0%, var(--bg) 58%); color: var(--text); }
-    .wrap { max-width: 780px; margin: 0 auto; }
+    body {
+      margin: 0; color: var(--text); padding-bottom: 48px;
+      background: radial-gradient(circle at top, #ffedd5 0%, var(--bg) 60%);
+    }
 
-    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-    @media (min-width: 640px) { .stats { grid-template-columns: repeat(4, 1fr); } }
-    .stat { background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 14px; }
-    .stat b { font-size: 20px; color: var(--or-deep); display: block; }
-    .stat span { font-size: 12px; color: var(--muted); font-weight: 800; }
+    /* Lock Screen */
+    .lock-screen {
+      min-height: 100vh; display: grid; place-items: center; padding: 16px;
+    }
+    .lock-card {
+      width: 100%; max-width: 390px; background: #fff; border: 1.5px solid var(--line);
+      border-radius: 24px; padding: 24px 20px; text-align: center;
+      box-shadow: 0 20px 44px rgba(194,65,12,0.16);
+    }
+    .lock-badge {
+      width: 58px; height: 58px; border-radius: 18px; margin: 0 auto 12px;
+      background: linear-gradient(135deg, #fb923c, var(--or-deep)); color: #fff;
+      display: grid; place-items: center; font-size: 24px; font-weight: 900;
+    }
+    .lock-card h2 { margin: 0 0 6px; font-size: 20px; color: var(--or-deep); }
+    .lock-card p { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+    .inp {
+      width: 100%; border: 1.5px solid var(--line); background: #fff7ed;
+      border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 700;
+      color: var(--text); outline: none; margin-bottom: 10px;
+    }
+    .btn {
+      border: 0; border-radius: 14px; padding: 12px 14px; font-size: 13px;
+      font-weight: 900; cursor: pointer; color: #fff;
+      background: linear-gradient(135deg, #fb923c, var(--or-deep));
+    }
+    .btn-ok { background: linear-gradient(135deg, #10b981, #059669); }
+    .btn-bad { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .btn-ghost {
+      background: var(--or-soft); color: var(--or-deep); border: 1px solid var(--line);
+    }
+    .err-msg { color: var(--bad); font-size: 12px; font-weight: 800; min-height: 18px; margin-top: 4px; }
 
-    .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-    @media (min-width: 640px) { .menu-grid { grid-template-columns: repeat(4, 1fr); } }
-    .menu-btn { background: var(--card); border: 1.5px solid var(--line); color: var(--or-deep); border-radius: 16px; padding: 12px; font-weight: 900; font-size: 13px; cursor: pointer; }
-    .menu-btn.active { background: linear-gradient(135deg, #fb923c, var(--or-deep)); color: #fff; border-color: transparent; }
+    /* Admin Shell */
+    #adminApp { display: none; max-width: 640px; margin: 0 auto; padding: 14px; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 18px;
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 14px;
+    }
+    .topbar b { font-size: 16px; color: var(--or-deep); }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      border: 1px solid var(--line); background: #fff; color: var(--text);
+      border-radius: 14px; padding: 10px 6px; font-size: 12px; font-weight: 900; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #fb923c, var(--or-deep)); color: #fff; border-color: transparent;
+    }
 
-    .card { background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; padding: 18px; margin-bottom: 14px; box-shadow: 0 12px 24px rgba(194,65,12,0.07); }
-    h2, h3 { margin: 0 0 12px; color: var(--or-deep); font-size: 16px; }
-    label { display: block; font-size: 12px; font-weight: 800; color: var(--muted); margin-top: 10px; }
-    input, textarea, select { width: 100%; margin-top: 5px; padding: 11px 12px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff7ed; font-size: 13px; font-weight: 700; color: var(--text); }
+    .card {
+      background: #fff; border: 1px solid var(--line); border-radius: 20px;
+      padding: 15px; margin-bottom: 12px; box-shadow: 0 10px 22px rgba(194,65,12,0.08);
+    }
+    .card h3 { margin: 0 0 10px; font-size: 15px; color: var(--or-deep); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+    .stats-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .stat-box { background: #fff7ed; border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
+    .stat-box span { font-size: 11px; color: var(--muted); display: block; }
+    .stat-box b { font-size: 18px; color: var(--or-deep); }
 
-    .btn { margin-top: 12px; padding: 12px 16px; border: 0; border-radius: 14px; background: linear-gradient(135deg, #fb923c, var(--or-deep)); color: #fff; font-weight: 900; cursor: pointer; }
-    .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 11px; border: 0; font-weight: 900; cursor: pointer; color: #fff; }
-    .btn-ok { background: #059669; }
-    .btn-bad { background: #dc2626; }
-    .status { margin-top: 10px; font-size: 13px; font-weight: 800; color: #059669; }
-
-    .item-card { border: 1.5px solid var(--line); background: #fff7ed; border-radius: 16px; padding: 13px; margin-bottom: 10px; cursor: pointer; }
-    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .item-sub { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 4px; }
-    .pill { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 900; }
-    .pill-ok { background: #dcfce7; color: #059669; }
-    .pill-bad { background: #fee2e2; color: #dc2626; }
-    .pill-pend { background: #ffedd5; color: #c2410c; }
-    .row-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .user-item, .row-item {
+      border: 1px solid var(--line); background: #fffaf5; border-radius: 16px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .user-top, .row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      font-size: 11px; font-weight: 900; padding: 4px 9px; border-radius: 999px;
+      background: #dcfce7; color: #047857;
+    }
+    .pill-warn { background: #ffedd5; color: #c2410c; }
+    .pill-bad { background: #fee2e2; color: #b91c1c; }
+    .mini-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .mini-btn { padding: 7px 10px; border-radius: 10px; font-size: 11px; font-weight: 900; cursor: pointer; border: 0; }
+    .status-note { font-size: 12px; font-weight: 800; color: var(--ok); margin-top: 8px; }
 
     .modal-bg { position: fixed; inset: 0; background: rgba(17,24,39,0.65); display: none; place-items: center; padding: 14px; z-index: 60; }
     .modal-bg.open { display: grid; }
-    .modal { background: #fff; border: 1.5px solid var(--line); border-radius: 22px; padding: 18px; width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto; }
-    .m-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .m-close { border: 0; background: var(--or-soft); color: var(--or-deep); width: 32px; height: 32px; border-radius: 10px; font-weight: 900; cursor: pointer; }
+    .modal { width: 100%; max-width: 440px; background: #fff; border-radius: 22px; padding: 18px; border: 1.5px solid var(--line); }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="stats">
-      <div class="stat"><b id="stAvail">0</b><span>বর্তমান অ্যাড</span></div>
-      <div class="stat"><b id="stLink1">0</b><span>Link 1 ইম্প্রেশন</span></div>
-      <div class="stat"><b id="stLink2">0</b><span>Link 2 ইম্প্রেশন</span></div>
-      <div class="stat"><b id="stActive">0 / 0</b><span>অ্যাক্টিভ / মোট ইউজার</span></div>
+  <!-- Password Lock Screen -->
+  <div id="lockScreen" class="lock-screen">
+    <div class="lock-card">
+      <div class="lock-badge">🔒</div>
+      <h2>AdsPulse Admin</h2>
+      <p>অ্যাডমিন প্যানেল আনলক করতে পাসওয়ার্ড দিন</p>
+      <input id="passInput" class="inp" type="password" placeholder="পাসওয়ার্ড লিখুন" onkeydown="if(event.key==='Enter')unlockAdmin()" />
+      <button class="btn" style="width:100%;" onclick="unlockAdmin()">Unlock Admin Panel</button>
+      <div id="passErr" class="err-msg"></div>
+    </div>
+  </div>
+
+  <!-- Main Admin App -->
+  <div id="adminApp">
+    <div class="topbar">
+      <div>
+        <b>AdsPulse Admin</b>
+        <div style="font-size:11px;color:var(--muted);">Bot: @adspulsebd_bot • Support: @TUSHAT4T7</div>
+      </div>
+      <button class="btn btn-ghost" style="padding:8px 12px;" onclick="lockAdmin()">লক</button>
     </div>
 
-    <div class="menu-grid">
-      <button class="menu-btn active" onclick="openTab('tasks', this)">📋 টাস্ক পুশ</button>
-      <button class="menu-btn" onclick="openTab('links', this)">🔗 লিংক ও ইম্প্রেশন</button>
-      <button class="menu-btn" onclick="openTab('users', this)">👥 ইউজার প্রোফাইল</button>
-      <button class="menu-btn" onclick="openTab('withdraws', this)">💸 উইথড্র রিকোয়েস্ট</button>
+    <div class="stats-4">
+      <div class="stat-box"><span>মোট ইউজার</span><b id="stUsers">0</b></div>
+      <div class="stat-box"><span>মোট ইমপ্রেশন</span><b id="stImp">0</b></div>
+      <div class="stat-box"><span>পেন্ডিং রেফার</span><b id="stRefs">0</b></div>
+      <div class="stat-box"><span>পেন্ডিং উইথড্র</span><b id="stWd">0</b></div>
     </div>
 
-    <!-- TASKS -->
-    <div id="tab-tasks">
+    <div class="tabs">
+      <button class="tab-btn active" id="t-users" onclick="switchTab('users')">ইউজার ও সার্চ</button>
+      <button class="tab-btn" id="t-refs" onclick="switchTab('refs')">রেফার (29৳)</button>
+      <button class="tab-btn" id="t-tasks" onclick="switchTab('tasks')">টাস্ক ও লিংক</button>
+      <button class="tab-btn" id="t-wd" onclick="switchTab('wd')">উইথড্র</button>
+    </div>
+
+    <!-- Users & Search Tab -->
+    <div id="sec-users">
       <div class="card">
-        <h2>নতুন টাস্ক যুক্ত করুন (এক ক্লিকে লাইভ)</h2>
-        <label>টাইটেল</label>
-        <input id="tTitle" placeholder="যেমন: স্পন্সর অ্যাড দেখুন" />
+        <h3>ম্যানুয়াল ব্যালেন্স আপডেট (অটো tg_ ফিক্স)</h3>
+        <input id="balUid" class="inp" placeholder="ইউজার আইডি (যেমন: 7312333117 বা tg_7312333117)" />
         <div class="grid-2">
-          <div><label>কয়টা অ্যাড</label><input id="tCount" type="number" value="10" /></div>
-          <div><label>রেট (৳)</label><input id="tReward" type="number" step="0.05" value="5.00" /></div>
+          <input id="balAmt" class="inp" type="number" step="0.01" placeholder="ব্যালেন্স (যেমন: 250)" />
+          <select id="balMode" class="inp">
+            <option value="set">Exact Set (বসানো)</option>
+            <option value="add">Add (+ যোগ করা)</option>
+          </select>
         </div>
-        <label>সময় (সেকেন্ড)</label>
-        <input id="tSec" type="number" value="20" />
-        <div class="row-actions">
-          <button class="btn btn-ok" id="pushTaskBtn" style="flex:1;">Save & Publish (যুক্ত করুন)</button>
-          <button class="btn btn-bad" id="clearTasksBtn">সব টাস্ক ক্লিয়ার</button>
-        </div>
-        <div id="taskStatus" class="status"></div>
+        <button class="btn" style="width:100%;" onclick="updateUserBalance()">Update Balance</button>
+        <div id="balStatus" class="status-note"></div>
       </div>
 
       <div class="card">
-        <h3>বর্তমান অ্যাড লিস্ট (<span id="taskListCount">0</span>টি)</h3>
-        <div id="taskListBox">লোড হচ্ছে...</div>
+        <h3>ইউজার সার্চ সিস্টেম</h3>
+        <input id="userSearch" class="inp" placeholder="নাম বা Telegram ID লিখে খুঁজুন..." oninput="renderUsers()" />
+        <div id="userList"></div>
       </div>
+    </div>
 
+    <!-- Referrals Tab -->
+    <div id="sec-refs" style="display:none;">
       <div class="card">
-        <h3>উইথড্র ও রেফারেল সেটিংস</h3>
+        <h3>রেফারেল বোনাস অনুমোদন (+29 ৳)</h3>
+        <div id="refList"></div>
+      </div>
+    </div>
+
+    <!-- Tasks & Config Tab -->
+    <div id="sec-tasks" style="display:none;">
+      <div class="card">
+        <h3>Direct Link ও Split সেটিংস</h3>
+        <input id="cfgLinkA" class="inp" placeholder="Admin A Direct Link" />
+        <input id="cfgLinkB" class="inp" placeholder="Admin B Direct Link" />
         <div class="grid-2">
-          <div><label>Minimum Withdraw (৳)</label><input id="minWithdraw" type="number" value="50" /></div>
-          <div><label>Referral Limit</label><input id="referralLimit" type="number" value="0" /></div>
+          <select id="cfgSplit" class="inp">
+            <option value="50_50">50/50 Rotation</option>
+            <option value="A_only">A Only</option>
+            <option value="B_only">B Only</option>
+          </select>
+          <input id="cfgMinWd" class="inp" type="number" placeholder="Min Withdraw (৳)" />
         </div>
-        <label>নোটিশ ব্যানার</label>
-        <textarea id="noticeText" rows="2"></textarea>
-        <button class="btn" id="saveSettingsBtn">Save Settings</button>
-        <div id="settingsStatus" class="status"></div>
-      </div>
-    </div>
-
-    <!-- LINKS & IMPRESSIONS -->
-    <div id="tab-links" style="display:none;">
-      <div class="card">
-        <h2>দুই ডিরেক্ট লিংক (সমান রোটেশন)</h2>
-        <label>Link 1 (URL)</label>
-        <input id="adminALink" placeholder="https://..." />
-        <label>Link 2 (URL)</label>
-        <input id="adminBLink" placeholder="https://..." />
-        <label>Rotation Mode</label>
-        <select id="adminSplitMode">
-          <option value="50_50">Alternate (Link 1 → Link 2 → Link 1 → Link 2)</option>
-          <option value="A_only">Link 1 Only</option>
-          <option value="B_only">Link 2 Only</option>
-        </select>
-        <button class="btn" id="saveLinksBtn">Save Links</button>
-        <div id="linksStatus" class="status"></div>
-      </div>
-
-      <div class="card">
-        <h3>মোট ইম্প্রেশন লগ (UID অনুযায়ী)</h3>
-        <div id="logsBox">লোড হচ্ছে...</div>
-      </div>
-    </div>
-
-    <!-- USERS -->
-    <div id="tab-users" style="display:none;">
-      <div class="card">
-        <h3>ম্যানুয়াল ব্যালেন্স আপডেট</h3>
         <div class="grid-2">
-          <input id="userIdInput" placeholder="Telegram User ID" />
-          <input id="userBalanceInput" type="number" step="0.01" placeholder="New Balance" />
+          <input id="cfgRefLim" class="inp" type="number" placeholder="Referral Limit" />
+          <input id="cfgRefBonus" class="inp" type="number" placeholder="Referral Bonus (29)" />
         </div>
-        <button class="btn" id="saveUserBtn">Update Balance</button>
-        <div id="userStatus" class="status"></div>
+        <textarea id="cfgNotice" class="inp" rows="3" placeholder="নোটিশ টেক্সট"></textarea>
+        <button class="btn" style="width:100%;" onclick="saveConfig()">Save Config</button>
+        <div id="cfgStatus" class="status-note"></div>
       </div>
 
       <div class="card">
-        <h3>ইউজার প্রোফাইল কার্ড (চাপলে সম্পূর্ণ লিস্ট দেখুন)</h3>
-        <div id="usersBox">লোড হচ্ছে...</div>
+        <h3>নতুন টাস্ক পুশ করুন</h3>
+        <div class="grid-2">
+          <input id="taskTitle" class="inp" placeholder="টাস্কের নাম" />
+          <input id="taskSec" class="inp" type="number" value="20" placeholder="সেকেন্ড" />
+        </div>
+        <input id="taskReward" class="inp" type="number" step="0.5" value="2" placeholder="রিওয়ার্ড (৳)" />
+        <button class="btn btn-ok" style="width:100%;" onclick="addTask()">Add & Push Task</button>
+        <div id="taskList" style="margin-top:12px;"></div>
       </div>
     </div>
 
-    <!-- WITHDRAWS -->
-    <div id="tab-withdraws" style="display:none;">
+    <!-- Withdraw Tab -->
+    <div id="sec-wd" style="display:none;">
       <div class="card">
-        <h3>Withdraw Requests</h3>
-        <div id="withdrawBox">লোড হচ্ছে...</div>
+        <h3>উইথড্র রিকোয়েস্ট</h3>
+        <div id="wdList"></div>
       </div>
     </div>
   </div>
 
-  <!-- User Profile Detail Modal -->
-  <div class="modal-bg" id="userModal">
+  <!-- User Detail Modal -->
+  <div id="userModal" class="modal-bg">
     <div class="modal">
-      <div class="m-head">
-        <h3 id="umTitle" style="margin:0;">ইউজার প্রোফাইল</h3>
-        <button class="m-close" onclick="document.getElementById('userModal').classList.remove('open')">✕</button>
+      <div class="user-top" style="margin-bottom:10px;">
+        <b style="color:var(--or-deep);font-size:15px;">ইউজার প্রোফাইল</b>
+        <button class="mini-btn btn-ghost" onclick="closeUserModal()">✕</button>
       </div>
-      <div id="umBody"></div>
+      <div id="userModalBody" style="font-size:13px;line-height:1.7;"></div>
     </div>
   </div>
 
   <script src="./firebase-config.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+    import {
+      getFirestore, collection, doc, setDoc, getDoc, updateDoc,
+      onSnapshot, increment
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-    const db = getFirestore(initializeApp(window.ADSPULSE_FIREBASE_CONFIG));
-    const dayKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
-    let tasks = [], usersCache = [], withdrawsCache = [], logsCache = [];
+    const ADMIN_PASS = "TUSHAR4T7";
+    const AUTH_KEY = "adspulse_admin_auth_v1";
 
-    window.openTab = (name, btn) => {
-      ["tasks", "links", "users", "withdraws"].forEach(t => {
-        document.getElementById("tab-" + t).style.display = t === name ? "block" : "none";
-      });
-      document.querySelectorAll(".menu-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
+    let db = null;
+    let users = [];
+    let refs = [];
+    let withdraws = [];
+    let impressionsCount = 0;
+    let cfg = {
+      adminALink: "", adminBLink: "", adminSplitMode: "50_50",
+      minWithdraw: 100, referralLimit: 0, referralBonus: 29,
+      noticeText: "", tasks: []
     };
 
-    function renderTasksBox() {
-      stAvail.textContent = tasks.length;
-      taskListCount.textContent = tasks.length;
-      taskListBox.innerHTML = tasks.length ? tasks.map((t, idx) => `
-        <div class="item-card" style="cursor:default;">
-          <div class="item-top">
-            <div><b>#${idx + 1} ${t.title}</b> • ${t.sec}s • +${Number(t.reward).toFixed(2)} ৳</div>
-            <button class="btn-sm btn-bad" onclick="removeTask(${idx})">মুছুন</button>
-          </div>
-        </div>
-      `).join("") : `<div class="item-sub">বর্তমানে কোনো টাস্ক নেই।</div>`;
-    }
-
-    async function syncTasks(msg) {
-      await setDoc(doc(db, "config", "main"), { dayKey: dayKey(), tasks, updatedAt: Date.now() }, { merge: true });
-      renderTasksBox();
-      taskStatus.textContent = msg;
-    }
-
-    window.removeTask = async (idx) => { tasks.splice(idx, 1); await syncTasks("একটি টাস্ক মুছে ফেলা হয়েছে।"); };
-
-    pushTaskBtn.addEventListener("click", async () => {
-      const title = tTitle.value.trim() || "স্পন্সর অ্যাড";
-      const count = Math.max(1, Math.min(200, Number(tCount.value || 1)));
-      const reward = Math.max(0.05, Number(tReward.value || 1));
-      const sec = Math.max(5, Number(tSec.value || 20));
-      const stamp = Date.now();
-      for (let i = 0; i < count; i++) tasks.push({ id: `t_${stamp}_${i}`, title, sec, reward });
-      tTitle.value = "";
-      await syncTasks(`${count}টি নতুন টাস্ক লাইভ হয়েছে! মোট: ${tasks.length}টি।`);
-    });
-
-    clearTasksBtn.addEventListener("click", async () => { tasks = []; await syncTasks("সব টাস্ক ক্লিয়ার করা হয়েছে।"); });
-
-    saveSettingsBtn.addEventListener("click", async () => {
-      settingsStatus.textContent = "Saving...";
-      await setDoc(doc(db, "config", "main"), {
-        minWithdraw: Number(minWithdraw.value || 50),
-        referralLimit: Number(referralLimit.value || 0),
-        noticeText: noticeText.value.trim(),
-        updatedAt: Date.now()
-      }, { merge: true });
-      settingsStatus.textContent = "Settings saved!";
-    });
-
-    saveLinksBtn.addEventListener("click", async () => {
-      linksStatus.textContent = "Saving...";
-      await setDoc(doc(db, "config", "main"), {
-        adminALink: adminALink.value.trim(),
-        adminBLink: adminBLink.value.trim(),
-        adminSplitMode: adminSplitMode.value,
-        updatedAt: Date.now()
-      }, { merge: true });
-      linksStatus.textContent = "Links saved!";
-    });
-
-    saveUserBtn.addEventListener("click", async () => {
-      const uid = userIdInput.value.trim();
-      const bal = Number(userBalanceInput.value || 0);
-      if (!uid) return (userStatus.textContent = "Telegram User ID দিন।");
-      await setDoc(doc(db, "users", uid), { balance: bal, updatedAt: Date.now() }, { merge: true });
-      userStatus.textContent = `Updated ${uid} → ${bal} ৳`;
-    });
-
-    window.openUserProfile = (uid) => {
-      const u = usersCache.find(x => x.id === uid);
-      if (!u) return;
-      const uLogs = logsCache.filter(x => String(x.userId) === uid);
-      const uWds = withdrawsCache.filter(x => String(x.userId) === uid);
-      umTitle.textContent = `প্রোফাইল: ${u.id}`;
-      umBody.innerHTML = `
-        <div class="item-card" style="cursor:default;">
-          <div><b>ব্যালেন্স:</b> ${Number(u.balance || 0).toFixed(2)} ৳</div>
-          <div><b>মোট আয়:</b> ${Number(u.earned || 0).toFixed(2)} ৳</div>
-          <div><b>আজকের কাজ:</b> ${u.doneToday}টি</div>
-          <div><b>রেফারেল:</b> ${Number(u.referrals || 0)} জন</div>
-          <div><b>স্ট্যাটাস:</b> ${u.isActive ? "Active" : "Inactive"}</div>
-        </div>
-        <h3 style="margin-top:12px;">ইম্প্রেশন হিস্ট্রি (${uLogs.length})</h3>
-        ${uLogs.slice(0, 10).map(l => `<div class="item-card" style="cursor:default;"><div class="item-top"><b>${l.adTitle || "অ্যাড"}</b><span>Link ${l.adminOwner || "A"} • ${l.stayedSec || 0}s</span></div></div>`).join("") || `<div class="item-sub">লগ নেই</div>`}
-        <h3 style="margin-top:12px;">উইথড্র হিস্ট্রি (${uWds.length})</h3>
-        ${uWds.map(w => `<div class="item-card" style="cursor:default;"><div class="item-top"><b>${w.method} • ${w.amount} ৳</b><span>${w.status}</span></div><div class="item-sub">${w.wallet}</div></div>`).join("") || `<div class="item-sub">উইথড্র নেই</div>`}
-      `;
-      userModal.classList.add("open");
+    const normalizeUid = (raw) => {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (/^\d+$/.test(s)) return `tg_${s}`;
+      return s;
     };
 
-    (async () => {
-      const snap = await getDoc(doc(db, "config", "main"));
-      if (snap.exists()) {
-        const d = snap.data();
-        if (Array.isArray(d.tasks)) tasks = d.tasks;
-        if (d.minWithdraw !== undefined) minWithdraw.value = d.minWithdraw;
-        if (d.referralLimit !== undefined) referralLimit.value = d.referralLimit;
-        if (d.noticeText !== undefined) noticeText.value = d.noticeText;
-        if (d.adminALink !== undefined) adminALink.value = d.adminALink;
-        if (d.adminBLink !== undefined) adminBLink.value = d.adminBLink;
-        if (d.adminSplitMode) adminSplitMode.value = d.adminSplitMode;
+    function unlockAdmin() {
+      const val = document.getElementById("passInput").value.trim();
+      if (val !== ADMIN_PASS) {
+        document.getElementById("passErr").textContent = "ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।";
+        return;
       }
-      renderTasksBox();
-    })();
+      sessionStorage.setItem(AUTH_KEY, "1");
+      document.getElementById("lockScreen").style.display = "none";
+      document.getElementById("adminApp").style.display = "block";
+      initFirebase();
+    }
 
-    onSnapshot(collection(db, "users"), (snap) => {
-      const now = Date.now(), today = dayKey();
-      let active = 0;
-      usersCache = [];
-      snap.forEach((d) => {
-        const u = d.data();
-        const isActive = now - Number(u.lastActiveAt || u.updatedAt || 0) < 86400000;
-        if (isActive) active++;
-        usersCache.push({ id: d.id, ...u, isActive, doneToday: u.day === today ? Number(u.todayDoneCount || 0) : 0 });
+    function lockAdmin() {
+      sessionStorage.removeItem(AUTH_KEY);
+      location.reload();
+    }
+
+    function switchTab(t) {
+      ["users", "refs", "tasks", "wd"].forEach((k) => {
+        document.getElementById("sec-" + k).style.display = k === t ? "block" : "none";
+        document.getElementById("t-" + k)?.classList.toggle("active", k === t);
       });
-      stActive.textContent = `${active} / ${usersCache.length}`;
-      usersBox.innerHTML = usersCache.length ? usersCache.map(u => `
-        <div class="item-card" onclick="openUserProfile('${u.id}')">
-          <div class="item-top">
-            <div><b>ID: ${u.id}</b> • ${Number(u.balance || 0).toFixed(2)} ৳</div>
-            <span class="pill ${u.isActive ? "pill-ok" : "pill-bad"}">${u.isActive ? "Active" : "Inactive"}</span>
-          </div>
-          <div class="item-sub">আজকের কাজ: ${u.doneToday}টি • রেফারেল: ${Number(u.referrals || 0)} জন • চাপুন বিস্তারিত দেখতে</div>
-        </div>
-      `).join("") : "কোনো ইউজার নেই।";
-    });
+    }
 
-    onSnapshot(collection(db, "ad_impressions"), (snap) => {
-      let l1 = 0, l2 = 0;
-      logsCache = [];
-      snap.forEach((d) => {
-        const x = d.data();
-        if (x.adminOwner === "B") l2++; else l1++;
-        logsCache.push(x);
+    function initFirebase() {
+      if (!window.ADSPULSE_FIREBASE_CONFIG?.apiKey || db) return;
+      db = getFirestore(initializeApp(window.ADSPULSE_FIREBASE_CONFIG));
+
+      onSnapshot(doc(db, "config", "main"), (snap) => {
+        if (!snap.exists()) return;
+        cfg = Object.assign(cfg, snap.data());
+        cfg.tasks = Array.isArray(cfg.tasks) ? cfg.tasks : [];
+        document.getElementById("cfgLinkA").value = cfg.adminALink || "";
+        document.getElementById("cfgLinkB").value = cfg.adminBLink || "";
+        document.getElementById("cfgSplit").value = cfg.adminSplitMode || "50_50";
+        document.getElementById("cfgMinWd").value = cfg.minWithdraw ?? 100;
+        document.getElementById("cfgRefLim").value = cfg.referralLimit ?? 0;
+        document.getElementById("cfgRefBonus").value = cfg.referralBonus ?? 29;
+        document.getElementById("cfgNotice").value = cfg.noticeText || "";
+        renderTasks();
       });
-      stLink1.textContent = l1;
-      stLink2.textContent = l2;
-      logsCache.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-      logsBox.innerHTML = logsCache.slice(0, 30).map(x => `
-        <div class="item-card" style="cursor:default;">
-          <div class="item-top">
-            <div><b>UID: ${x.userId || "-"}</b> • ${x.adminOwner === "B" ? "Link 2" : "Link 1"}</div>
-            <span class="pill pill-ok">${x.stayedSec || 0}s stayed</span>
-          </div>
-          <div class="item-sub">${x.adTitle || "স্পন্সর অ্যাড"}</div>
-        </div>
-      `).join("") || "এখনো কোনো লগ নেই।";
-    });
 
-    onSnapshot(collection(db, "withdraws"), (snap) => {
-      withdrawsCache = [];
-      snap.forEach((d) => withdrawsCache.push({ id: d.id, ...d.data() }));
-      withdrawsCache.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-      withdrawBox.innerHTML = withdrawsCache.length ? withdrawsCache.map(w => {
-        const s = String(w.status || "pending").toLowerCase();
-        const cls = s === "approved" ? "pill-ok" : (s === "rejected" ? "pill-bad" : "pill-pend");
+      onSnapshot(collection(db, "users"), (snap) => {
+        users = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        users.sort((a, b) => Number(b.lastActiveAt || 0) - Number(a.lastActiveAt || 0));
+        document.getElementById("stUsers").textContent = users.length;
+        renderUsers();
+      });
+
+      onSnapshot(collection(db, "ad_impressions"), (snap) => {
+        impressionsCount = snap.size;
+        document.getElementById("stImp").textContent = impressionsCount;
+      });
+
+      onSnapshot(collection(db, "referral_events"), (snap) => {
+        refs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        refs.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+        const pending = refs.filter((r) => (r.status || "pending") === "pending").length;
+        document.getElementById("stRefs").textContent = pending;
+        renderRefs();
+      });
+
+      onSnapshot(collection(db, "withdraws"), (snap) => {
+        withdraws = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        withdraws.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+        const pending = withdraws.filter((w) => (w.status || "pending") === "pending").length;
+        document.getElementById("stWd").textContent = pending;
+        renderWithdraws();
+      });
+    }
+
+    async function updateUserBalance() {
+      if (!db) return;
+      const targetUid = normalizeUid(document.getElementById("balUid").value);
+      const amt = Number(document.getElementById("balAmt").value);
+      const mode = document.getElementById("balMode").value;
+      if (!targetUid || Number.isNaN(amt)) return alert("সঠিক আইডি ও অ্যামাউন্ট দিন।");
+
+      const ref = doc(db, "users", targetUid);
+      const snap = await getDoc(ref);
+      const curBal = snap.exists() ? Number(snap.data().balance || 0) : 0;
+      const nextBal = mode === "add" ? +(curBal + amt).toFixed(2) : +amt.toFixed(2);
+
+      await setDoc(ref, {
+        uid: targetUid,
+        balance: nextBal,
+        updatedAt: Date.now()
+      }, { merge: true });
+
+      document.getElementById("balStatus").textContent = `Updated ${targetUid} → ${nextBal.toFixed(2)} ৳`;
+    }
+
+    function renderUsers() {
+      const q = (document.getElementById("userSearch").value || "").trim().toLowerCase();
+      const filtered = users.filter((u) => {
+        const hay = `${u.id} ${u.uid || ""} ${u.name || ""}`.toLowerCase();
+        return !q || hay.includes(q);
+      });
+
+      document.getElementById("userList").innerHTML = filtered.slice(0, 50).map((u) => {
+        const id = u.id;
         return `
-          <div class="item-card" style="cursor:default;">
-            <div class="item-top">
-              <div><b>${w.method || "WALLET"} • ${Number(w.amount || 0)} ৳</b></div>
-              <span class="pill ${cls}">${s}</span>
-            </div>
-            <div class="item-sub">User: ${w.userId || "-"} | Name: ${w.userName || "-"} | Number: ${w.wallet || "-"}</div>
-            ${s === "pending" ? `
-              <div class="row-actions">
-                <button class="btn-sm btn-ok" onclick="setWd('${w.id}','approved')">Approve</button>
-                <button class="btn-sm btn-bad" onclick="setWd('${w.id}','rejected')">Reject</button>
+          <div class="user-item">
+            <div class="user-top">
+              <div>
+                <b>${u.name || "User"}</b>
+                <div style="font-size:12px;color:var(--muted);">ID: ${id} • ব্যালেন্স: <b>${Number(u.balance || 0).toFixed(2)} ৳</b></div>
               </div>
-            ` : ""}
+              <span class="pill">Active</span>
+            </div>
+            <div class="mini-actions">
+              <button class="mini-btn btn-ghost" onclick="copyText('${id}')">Copy ID</button>
+              <button class="mini-btn btn-ghost" onclick="openUserModal('${id}')">Profile</button>
+              <button class="mini-btn btn" onclick="quickFillBal('${id}')">Balance Edit</button>
+            </div>
           </div>`;
-      }).join("") : "কোনো উইথড্র রিকোয়েস্ট নেই।";
+      }).join("") || `<div style="font-size:12px;color:var(--muted);">কোনো ইউজার পাওয়া যায়নি।</div>`;
+    }
+
+    function quickFillBal(id) {
+      document.getElementById("balUid").value = id;
+      document.getElementById("balAmt").focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function copyText(txt) {
+      navigator.clipboard?.writeText(txt);
+      alert(`Copied: ${txt}`);
+    }
+
+    function openUserModal(id) {
+      const u = users.find((x) => x.id === id);
+      if (!u) return;
+      document.getElementById("userModalBody").innerHTML = `
+        <div><b>Name:</b> ${u.name || "-"}</div>
+        <div><b>Account ID:</b> ${u.id}</div>
+        <div><b>Balance:</b> ${Number(u.balance || 0).toFixed(2)} ৳</div>
+        <div><b>Earned:</b> ${Number(u.earned || 0).toFixed(2)} ৳</div>
+        <div><b>Referrals:</b> ${Number(u.referrals || 0)} জন</div>
+        <div><b>Referred By:</b> ${u.referredBy || "None"}</div>
+      `;
+      document.getElementById("userModal").classList.add("open");
+    }
+
+    function closeUserModal() {
+      document.getElementById("userModal").classList.remove("open");
+    }
+
+    async function approveRef(eventId, referrerRaw, bonus) {
+      if (!db) return;
+      const cleanRef = String(referrerRaw || "").replace(/^ref_/, "");
+      const refUid = normalizeUid(cleanRef);
+      if (!refUid) return alert("রেফারারের আইডি পাওয়া যায়নি।");
+
+      await setDoc(doc(db, "users", refUid), {
+        uid: refUid,
+        referrals: increment(1),
+        balance: increment(Number(bonus || 29)),
+        earned: increment(Number(bonus || 29)),
+        updatedAt: Date.now()
+      }, { merge: true });
+
+      await updateDoc(doc(db, "referral_events", eventId), {
+        status: "approved",
+        referrerUid: refUid,
+        approvedAt: Date.now()
+      });
+    }
+
+    function renderRefs() {
+      document.getElementById("refList").innerHTML = refs.map((r) => {
+        const isPending = (r.status || "pending") === "pending";
+        return `
+          <div class="row-item">
+            <div class="row-top">
+              <div>
+                <b>Referee: ${r.refereeId || "-"}</b>
+                <div style="font-size:12px;color:var(--muted);">From: ${r.referrerRaw || "-"} • Bonus: ${Number(r.bonus || 29)} ৳</div>
+              </div>
+              <span class="pill ${isPending ? "pill-warn" : ""}">${r.status || "pending"}</span>
+            </div>
+            ${isPending ? `<div class="mini-actions"><button class="mini-btn btn-ok" onclick="approveRef('${r.id}','${r.referrerRaw || ""}','${r.bonus || 29}')">Approve +29৳</button></div>` : ""}
+          </div>`;
+      }).join("") || `<div style="font-size:12px;color:var(--muted);">কোনো রেফার ইভেন্ট নেই।</div>`;
+    }
+
+    async function saveConfig() {
+      if (!db) return;
+      cfg.adminALink = document.getElementById("cfgLinkA").value.trim();
+      cfg.adminBLink = document.getElementById("cfgLinkB").value.trim();
+      cfg.adminSplitMode = document.getElementById("cfgSplit").value;
+      cfg.minWithdraw = Number(document.getElementById("cfgMinWd").value || 100);
+      cfg.referralLimit = Number(document.getElementById("cfgRefLim").value || 0);
+      cfg.referralBonus = Number(document.getElementById("cfgRefBonus").value || 29);
+      cfg.noticeText = document.getElementById("cfgNotice").value;
+      await setDoc(doc(db, "config", "main"), cfg, { merge: true });
+      document.getElementById("cfgStatus").textContent = "Config saved!";
+    }
+
+    async function addTask() {
+      if (!db) return;
+      const title = document.getElementById("taskTitle").value.trim();
+      const sec = Math.max(5, Number(document.getElementById("taskSec").value || 20));
+      const reward = Number(document.getElementById("taskReward").value || 1);
+      if (!title) return alert("টাস্কের নাম দিন।");
+      cfg.tasks = Array.isArray(cfg.tasks) ? cfg.tasks : [];
+      cfg.tasks.push({ id: "t_" + Date.now(), title, sec, reward });
+      await setDoc(doc(db, "config", "main"), { tasks: cfg.tasks }, { merge: true });
+      document.getElementById("taskTitle").value = "";
+    }
+
+    async function removeTask(idx) {
+      if (!db) return;
+      cfg.tasks.splice(idx, 1);
+      await setDoc(doc(db, "config", "main"), { tasks: cfg.tasks }, { merge: true });
+    }
+
+    function renderTasks() {
+      const list = Array.isArray(cfg.tasks) ? cfg.tasks : [];
+      document.getElementById("taskList").innerHTML = list.map((t, i) => `
+        <div class="row-item">
+          <div class="row-top">
+            <div><b>${t.title}</b><div style="font-size:12px;color:var(--muted);">${t.sec}s • +${Number(t.reward || 0).toFixed(2)} ৳</div></div>
+            <button class="mini-btn btn-bad" onclick="removeTask(${i})">Delete</button>
+          </div>
+        </div>
+      `).join("") || `<div style="font-size:12px;color:var(--muted);">কোনো টাস্ক নেই।</div>`;
+    }
+
+    async function setWdStatus(id, status) {
+      if (!db) return;
+      await updateDoc(doc(db, "withdraws", id), { status, updatedAt: Date.now() });
+    }
+
+    function renderWithdraws() {
+      document.getElementById("wdList").innerHTML = withdraws.map((w) => {
+        const st = String(w.status || "pending").toLowerCase();
+        const pillCls = st === "rejected" ? "pill-bad" : (st === "approved" ? "" : "pill-warn");
+        return `
+          <div class="row-item">
+            <div class="row-top">
+              <div>
+                <b>${w.method || "WALLET"} • ${Number(w.amount || 0).toFixed(2)} ৳</b>
+                <div style="font-size:12px;color:var(--muted);">ID: ${w.userId} • নম্বর: ${w.wallet}</div>
+              </div>
+              <span class="pill ${pillCls}">${st}</span>
+            </div>
+            <div class="mini-actions">
+              <button class="mini-btn btn-ok" onclick="setWdStatus('${w.id}','approved')">Approve</button>
+              <button class="mini-btn btn-bad" onclick="setWdStatus('${w.id}','rejected')">Reject</button>
+            </div>
+          </div>`;
+      }).join("") || `<div style="font-size:12px;color:var(--muted);">কোনো উইথড্র রিকোয়েস্ট নেই।</div>`;
+    }
+
+    Object.assign(window, {
+      unlockAdmin, lockAdmin, switchTab, updateUserBalance,
+      quickFillBal, copyText, openUserModal, closeUserModal,
+      approveRef, saveConfig, addTask, removeTask, setWdStatus
     });
 
-    window.setWd = async (id, status) => { await updateDoc(doc(db, "withdraws", id), { status, updatedAt: Date.now() }); };
+    if (sessionStorage.getItem(AUTH_KEY) === "1") {
+      document.getElementById("lockScreen").style.display = "none";
+      document.getElementById("adminApp").style.display = "block";
+      initFirebase();
+    }
   </script>
 </body>
 </html>
