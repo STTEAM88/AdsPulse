@@ -30,11 +30,7 @@
     .bal-orange {
       padding: 22px 18px; text-align: center; color: #fff;
       background: linear-gradient(135deg, #fb923c 0%, #f97316 52%, #c2410c 100%);
-      border: 1.5px solid #fdba74; animation: orangePulse 2.8s ease-in-out infinite;
-    }
-    @keyframes orangePulse {
-      0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 14px 30px rgba(249,115,22,0.28); }
-      50% { transform: translateY(-2px) scale(1.012); box-shadow: 0 20px 36px rgba(249,115,22,0.42); }
+      border: 1.5px solid #fdba74;
     }
     .bal-lbl { font-size: 12px; font-weight: 800; opacity: 0.95; }
     .bal-val { font-size: 33px; font-weight: 900; margin: 6px 0 14px; }
@@ -42,6 +38,15 @@
     .bal-mini { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); border-radius: 16px; padding: 10px; }
     .bal-mini b { display: block; font-size: 16px; color: #fff; }
     .bal-mini span { font-size: 11px; color: #ffedd5; }
+
+    .ref-banner {
+      margin-top: 12px; padding: 15px 16px; color: #fff;
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .ref-banner b { display: block; font-size: 15px; font-weight: 900; }
+    .ref-banner span { font-size: 12px; opacity: 0.95; }
+    .ref-btn { border: 0; border-radius: 12px; padding: 10px 13px; background: #fff; color: #047857; font-weight: 900; font-size: 12px; cursor: pointer; white-space: nowrap; }
 
     .sec-title { display: flex; justify-content: space-between; align-items: center; margin: 18px 2px 10px; }
     .sec-title h3 { margin: 0; font-size: 15px; font-weight: 900; }
@@ -55,8 +60,6 @@
 
     .bonus-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
     .bonus-row { padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .bonus-row.pulse-bonus { animation: bonusPop 1.8s ease-in-out infinite; border-color: #fb923c; }
-    @keyframes bonusPop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.018); } }
     .b-left { display: flex; align-items: center; gap: 10px; }
     .b-ico { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; border: 1px solid var(--line); background: #fff; flex-shrink: 0; }
     .b-title { font-weight: 900; font-size: 13px; }
@@ -65,15 +68,21 @@
     .btn-link { border: 1px solid var(--line); background: var(--or-soft); color: var(--or-deep); border-radius: 11px; padding: 8px 10px; font-weight: 800; font-size: 12px; cursor: pointer; }
 
     .task-list { display: flex; flex-direction: column; gap: 10px; }
-    .task-row { padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .task-row { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .task-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .t-left { display: flex; align-items: center; gap: 12px; }
     .t-vid { width: 46px; height: 46px; border-radius: 14px; color: #fff; flex-shrink: 0; background: linear-gradient(145deg, #fb923c, var(--or-deep)); display: grid; place-items: center; font-weight: 900; }
     .t-title { font-weight: 900; font-size: 14px; }
     .t-sub { font-size: 12px; font-weight: 800; color: var(--or-deep); margin-top: 3px; }
-    .t-rew { font-size: 16px; font-weight: 900; color: var(--ok); margin-top: 4px; }
-    .btn-go { border: 0; border-radius: 12px; padding: 10px 15px; font-weight: 900; font-size: 12px; cursor: pointer; color: #fff; background: linear-gradient(145deg, #fb923c, var(--or-deep)); }
+    .t-rew { font-size: 17px; font-weight: 900; color: var(--ok); margin-top: 4px; }
+    .t-actions { display: flex; gap: 8px; flex-shrink: 0; }
+    .btn-go { border: 0; border-radius: 12px; padding: 10px 13px; font-weight: 900; font-size: 12px; cursor: pointer; color: #fff; background: linear-gradient(145deg, #fb923c, var(--or-deep)); }
     .btn-claim { background: linear-gradient(145deg, #10b981, #059669); }
     .btn-go:disabled { background: #cbd5e1; cursor: not-allowed; }
+    .t-progress-bar { width: 100%; height: 7px; border-radius: 999px; background: #ffedd5; overflow: hidden; }
+    .t-progress-fill { height: 100%; background: linear-gradient(90deg, #fb923c, #059669); transition: width 0.3s; }
+    .t-status-line { font-size: 12px; font-weight: 800; color: var(--muted); display: flex; justify-content: space-between; }
+    .t-status-line.paused { color: #dc2626; }
 
     .wd-field { display: flex; align-items: center; gap: 10px; background: #fff7ed; border: 1.5px solid var(--line); border-radius: 16px; padding: 4px 12px; margin-bottom: 10px; }
     .wd-ico { width: 30px; height: 30px; border-radius: 10px; flex-shrink: 0; display: grid; place-items: center; font-weight: 900; font-size: 13px; background: linear-gradient(145deg, #fb923c, var(--or-deep)); color: #fff; }
@@ -107,19 +116,6 @@
     .m-close { border: 0; background: var(--or-soft); color: var(--or-deep); width: 32px; height: 32px; border-radius: 10px; font-weight: 900; cursor: pointer; }
     .btn-confirm-or { width: 100%; margin-top: 14px; padding: 13px; border: 0; border-radius: 14px; background: linear-gradient(135deg, #fb923c, var(--or-deep)); color: #fff; font-size: 14px; font-weight: 900; cursor: pointer; }
     .item-row { padding: 10px 12px; border-radius: 12px; background: #fff7ed; border: 1px solid var(--line); margin-bottom: 8px; display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; }
-
-    .ad-runner {
-      position: fixed; inset: 0; z-index: 80; display: none; flex-direction: column; justify-content: space-between;
-      background: linear-gradient(180deg, #111827 0%, #1f2937 65%, #fffaf5 65%);
-      padding: 16px;
-    }
-    .ad-runner.open { display: flex; }
-    .runner-top {
-      background: linear-gradient(135deg, #fb923c, #c2410c); color: #fff;
-      border-radius: 18px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
-      box-shadow: 0 12px 26px rgba(0,0,0,0.25);
-    }
-    .runner-card { background: #fff; border: 1.5px solid var(--line); border-radius: 22px; padding: 18px; text-align: center; }
   </style>
 </head>
 <body>
@@ -147,6 +143,14 @@
         </div>
       </div>
 
+      <div class="card-3d ref-banner">
+        <div>
+          <b>রেফার করুন, বোনাস ২৯ টাকা!</b>
+          <span>প্রতি সফল রেফারে সরাসরি +29.00 ৳ বোনাস</span>
+        </div>
+        <button class="ref-btn" onclick="shareRef()">শেয়ার করুন</button>
+      </div>
+
       <div class="sec-title"><h3>আজকের কোটা ও প্রুফ</h3><span id="hLim">0 / 0</span></div>
       <div class="slots-2">
         <div class="card-3d slot-box" onclick="go('task')">
@@ -163,15 +167,15 @@
 
       <div class="sec-title"><h3>ওয়েলকাম ও ফলো বোনাস</h3><span>একবার</span></div>
       <div class="bonus-list">
-        <div class="card-3d bonus-row pulse-bonus" id="card-bonus-tg">
+        <div class="card-3d bonus-row" id="card-bonus-tg">
           <div class="b-left"><img class="b-ico" src="./IMG_3db8aeb6-7bc1-4d07-8811-dd719b0366f1.jpg" alt="TG" onerror="this.style.display='none'" /><div><div class="b-title">Telegram চ্যানেল জয়েন</div><div class="b-sub">+30.00 টাকা বোনাস</div></div></div>
           <div class="b-actions"><button class="btn-link" onclick="openBonusLink('tg')">জয়েন</button><button class="btn-go btn-claim" id="btn-bonus-tg" onclick="claimBonus('tg')">ক্লেইম</button></div>
         </div>
-        <div class="card-3d bonus-row pulse-bonus" id="card-bonus-fb">
+        <div class="card-3d bonus-row" id="card-bonus-fb">
           <div class="b-left"><img class="b-ico" src="./IMG_afbe65c6-f23f-4c56-a349-3184fdea0df4.jpg" alt="FB" onerror="this.style.display='none'" /><div><div class="b-title">Facebook পেজ ফলো</div><div class="b-sub">+30.00 টাকা বোনাস</div></div></div>
           <div class="b-actions"><button class="btn-link" onclick="openBonusLink('fb')">ফলো</button><button class="btn-go btn-claim" id="btn-bonus-fb" onclick="claimBonus('fb')">ক্লেইম</button></div>
         </div>
-        <div class="card-3d bonus-row pulse-bonus" id="card-bonus-tt">
+        <div class="card-3d bonus-row" id="card-bonus-tt">
           <div class="b-left"><img class="b-ico" src="./IMG_d29d945e-fbe2-4a8a-a744-08b3f060238f.png" alt="TT" onerror="this.style.display='none'" /><div><div class="b-title">TikTok আইডি ফলো</div><div class="b-sub">+20.00 টাকা বোনাস</div></div></div>
           <div class="b-actions"><button class="btn-link" onclick="openBonusLink('tt')">ফলো</button><button class="btn-go btn-claim" id="btn-bonus-tt" onclick="claimBonus('tt')">ক্লেইম</button></div>
         </div>
@@ -209,36 +213,12 @@
         <div class="card-3d"><span>মেইন ব্যালেন্স</span><b id="pBal">0.00 ৳</b></div>
         <div class="card-3d"><span>মোট আয়</span><b id="pEarn">0.00 ৳</b></div>
         <div class="card-3d"><span>মোট উইথড্র</span><b id="pWdCount">0 বার</b></div>
-        <div class="card-3d"><span>জয়েন দিন</span><b id="pDays">১ দিন</b></div>
+        <div class="card-3d"><span>রেফার বোনাস</span><b id="pRefBonus">0.00 ৳</b></div>
       </div>
       <div class="card-3d support-card" onclick="openSupportTelegram()"><span>💬 সাপোর্ট সিস্টেম</span><span>›</span></div>
-      <div class="card-3d menu-card" onclick="openInfoModal('referrals')"><span>👥 রেফারেল লিস্ট (<span id="pRefCnt">0</span>)</span><span>›</span></div>
-      <div class="card-3d menu-card" onclick="shareRef()"><span>🔗 রেফারেল লিংক শেয়ার</span><span>›</span></div>
+      <div class="card-3d menu-card" onclick="openInfoModal('referrals')"><span>👥 রেফারেল লিস্ট (<span id="pRefCnt">0</span>) • +29৳/রেফার</span><span>›</span></div>
+      <div class="card-3d menu-card" onclick="shareRef()"><span>🔗 রেফার করুন, বোনাস ২৯ টাকা</span><span>›</span></div>
       <div class="card-3d menu-card" onclick="openInfoModal('history')"><span>🕘 ট্রানজেকশন হিস্ট্রি</span><span>›</span></div>
-    </div>
-  </div>
-
-  <!-- Fullscreen Ad Runner -->
-  <div class="ad-runner" id="adRunner">
-    <div class="runner-top">
-      <div>
-        <div style="font-weight:900;font-size:14px;" id="runTitle">স্পন্সর অ্যাড</div>
-        <div style="font-size:12px;opacity:0.95;" id="runReward">রিওয়ার্ড: +0.00 ৳</div>
-      </div>
-      <div style="text-align:right;">
-        <div style="font-weight:900;font-size:18px;" id="runTimer">20s</div>
-        <button class="notice-pill" style="margin-top:4px;" onclick="closeRunner()">বন্ধ</button>
-      </div>
-    </div>
-
-    <div class="runner-card">
-      <div id="runHint" style="font-size:13px;color:var(--muted);font-weight:700;margin-bottom:12px;">
-        অ্যাড পেজ ওপেন হয়েছে। ব্যাক করলে টাইমার থেমে যাবে।
-      </div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn-go" style="flex:1;padding:12px;" onclick="reopenAdUrl()">আবার অ্যাড খুলুন</button>
-        <button class="btn-go btn-claim" id="runClaimBtn" style="flex:1;padding:12px;" disabled onclick="claimRunnerAd()">Claim</button>
-      </div>
     </div>
   </div>
 
@@ -272,6 +252,7 @@
     import { getFirestore, doc, setDoc, onSnapshot, addDoc, collection, query, where } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
     const SUPPORT_TG_USERNAME = "TUSHAT4T7";
+    const REFERRAL_BONUS_TK = 29;
     const BONUS_ITEMS = {
       tg: { title: "Telegram চ্যানেল বোনাস", reward: 30, url: "https://t.me/adspulseofficial" },
       fb: { title: "Facebook পেজ বোনাস", reward: 30, url: "https://www.facebook.com/share/1Cn6idYKi3/" },
@@ -287,28 +268,30 @@
     const getDayKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
 
     const cfg = Object.assign({
-      minRefs: 0, minWithdraw: null,
+      minRefs: 0, minWithdraw: null, referralBonus: REFERRAL_BONUS_TK,
       adminALink: "", adminBLink: "", adminSplitMode: "50_50",
       noticeTitle: "📢 AdsPulse নোটিশ",
-      noticeText: "✨ স্বাগতম AdsPulse-এ!\n• রাত ১২টায় (BD সময়) দৈনিক কোটা রিসেট হয়।",
+      noticeText: "✨ স্বাগতম AdsPulse-এ!\n• রেফার করুন, প্রতি রেফারে ২৯ টাকা বোনাস!\n• রাত ১২টায় (BD সময়) দৈনিক কোটা রিসেট হয়।",
       tasks: []
-    }, JSON.parse(localStorage.getItem("adspulse_cfg_v8") || "{}"));
+    }, JSON.parse(localStorage.getItem("adspulse_cfg_v10") || "{}"));
 
     let st = Object.assign({
       balance: 0, earned: 0, adsCount: 0, withdrawCount: 0,
       joinedAt: Date.now(), day: getDayKey(), doneIds: [],
+      taskProgress: {}, // { [taskId]: { watchedSec, status, owner } }
       bonusesClaimed: { tg: false, fb: false, tt: false },
       bonusesOpened: { tg: false, fb: false, tt: false },
       referrals: 0, referralList: [], withdrawRecords: [], tx: [], turn: 0
-    }, JSON.parse(localStorage.getItem("adspulse_st_v8") || "{}"));
+    }, JSON.parse(localStorage.getItem("adspulse_st_v10") || "{}"));
 
+    st.taskProgress = st.taskProgress || {};
     st.bonusesClaimed = Object.assign({ tg: false, fb: false, tt: false }, st.bonusesClaimed || {});
     st.bonusesOpened = Object.assign({ tg: false, fb: false, tt: false }, st.bonusesOpened || {});
-    if (st.day !== getDayKey()) { st.day = getDayKey(); st.doneIds = []; }
+    if (st.day !== getDayKey()) { st.day = getDayKey(); st.doneIds = []; st.taskProgress = {}; }
 
     let pay = { method: "bKash", min: 100 };
-    let activeAd = null, cdLeft = 0, stayedSec = 0, cdTimer = null, db = null;
-    const saveLocal = () => { localStorage.setItem("adspulse_st_v8", JSON.stringify(st)); render(); };
+    let activeTask = null, awayStart = 0, tickTimer = null, db = null;
+    const saveLocal = () => { localStorage.setItem("adspulse_st_v10", JSON.stringify(st)); render(); };
 
     const getActiveMinWithdraw = () => (cfg.minWithdraw !== null && cfg.minWithdraw !== undefined && !Number.isNaN(Number(cfg.minWithdraw))) ? Number(cfg.minWithdraw) : Number(pay.min || 100);
 
@@ -346,61 +329,84 @@
       else window.open(url, "_blank", "noopener,noreferrer");
     }
 
-    function startTimerLoop() {
-      clearInterval(cdTimer);
-      cdTimer = setInterval(() => {
-        if (document.hidden || !activeAd) return;
-        stayedSec++;
-        cdLeft--;
-        document.getElementById("runTimer").textContent = `${Math.max(0, cdLeft)}s`;
-        if (cdLeft <= 0) {
-          clearInterval(cdTimer);
-          const btn = document.getElementById("runClaimBtn");
-          btn.disabled = false;
-          btn.textContent = "Claim করুন";
+    function stopActiveTaskTimer(reason) {
+      clearInterval(tickTimer);
+      tickTimer = null;
+      if (!activeTask) return;
+      const p = st.taskProgress[activeTask.id];
+      if (p && !st.doneIds.includes(activeTask.id)) {
+        if (awayStart) {
+          const gained = Math.max(0, Math.floor((Date.now() - awayStart) / 1000));
+          p.watchedSec = Math.min(activeTask.sec, Number(p.watchedSec || 0) + gained);
+          awayStart = 0;
         }
-      }, 1000);
+        p.status = reason || "paused";
+        saveLocal();
+      }
+      activeTask = null;
     }
 
     document.addEventListener("visibilitychange", () => {
-      if (!activeAd) return;
-      const hint = document.getElementById("runHint");
-      if (document.hidden) hint.textContent = "টাইমার পজ হয়েছে—ফিরে এলে আবার গুনবে।";
-      else hint.textContent = "টাইমার চলছে... শেষ হলে Claim করুন।";
+      if (!activeTask) return;
+      if (document.hidden) {
+        awayStart = Date.now();
+      } else {
+        stopActiveTaskTimer("paused");
+      }
     });
+    window.addEventListener("blur", () => { if (activeTask && !awayStart) awayStart = Date.now(); });
+    window.addEventListener("focus", () => { if (activeTask && awayStart) stopActiveTaskTimer("paused"); });
 
-    function startAdRunner(id, title, sec, reward) {
+    function startTaskInCard(id, title, sec, reward) {
       if (st.doneIds.includes(id)) return;
       const rot = pickRotatedAd();
-      activeAd = { id, title, sec: Number(sec || 20), reward: Number(reward || 1), owner: rot.owner, url: rot.url };
-      cdLeft = activeAd.sec;
-      stayedSec = 0;
+      if (!rot.url) return alert("অ্যাডমিন প্যানেলে আগে Direct Link সেট করুন।");
 
-      document.getElementById("runTitle").textContent = activeAd.title;
-      document.getElementById("runReward").textContent = `রিওয়ার্ড: +${activeAd.reward.toFixed(2)} ৳`;
-      document.getElementById("runTimer").textContent = `${cdLeft}s`;
-      document.getElementById("runHint").textContent = "অ্যাড পেজ ওপেন হয়েছে। ব্যাক করলে টাইমার থেমে যাবে।";
-      const btn = document.getElementById("runClaimBtn");
-      btn.disabled = true; btn.textContent = "অপেক্ষা করুন...";
-      document.getElementById("adRunner").classList.add("open");
+      stopActiveTaskTimer("paused");
+      const targetSec = Math.max(5, Number(sec || 20));
+      const cur = st.taskProgress[id] || { watchedSec: 0, status: "running", owner: rot.owner };
+      cur.owner = cur.owner || rot.owner;
+      cur.status = "running";
+      st.taskProgress[id] = cur;
+      activeTask = { id, title, sec: targetSec, reward: Number(reward || 1), owner: cur.owner };
+      awayStart = Date.now();
+      saveLocal();
 
-      if (activeAd.url) openExternalUrl(activeAd.url);
-      startTimerLoop();
+      clearInterval(tickTimer);
+      tickTimer = setInterval(() => {
+        if (!activeTask || activeTask.id !== id) return;
+        const p = st.taskProgress[id];
+        if (!p || p.status !== "running") return;
+        p.watchedSec = Math.min(targetSec, Number(p.watchedSec || 0) + 1);
+        if (p.watchedSec >= targetSec) {
+          p.status = "ready";
+          clearInterval(tickTimer);
+          tickTimer = null;
+          activeTask = null;
+        }
+        saveLocal();
+      }, 1000);
+
+      openExternalUrl(rot.url);
     }
 
-    function reopenAdUrl() { if (activeAd?.url) openExternalUrl(activeAd.url); }
-    function closeRunner() { clearInterval(cdTimer); activeAd = null; document.getElementById("adRunner").classList.remove("open"); }
+    async function claimTask(id, title, sec, reward) {
+      if (st.doneIds.includes(id)) return;
+      const targetSec = Math.max(5, Number(sec || 20));
+      const p = st.taskProgress[id];
+      const watched = Number(p?.watchedSec || 0);
+      if (watched < targetSec) {
+        return alert(`এখনো ${targetSec - watched} সেকেন্ড বাকি আছে। টাস্কের সময় পূর্ণ না হলে Claim আনলক হবে না।`);
+      }
 
-    async function claimRunnerAd() {
-      if (!activeAd || cdLeft > 0) return;
-      st.doneIds.push(activeAd.id);
+      const rew = Number(reward || 1);
+      st.doneIds.push(id);
       st.adsCount++;
-      st.balance = +(st.balance + activeAd.reward).toFixed(2);
-      st.earned = +(st.earned + activeAd.reward).toFixed(2);
-      st.tx.unshift({ title: `${activeAd.title} (+${activeAd.reward.toFixed(2)} ৳)`, status: "COMPLETED" });
-      const doneAd = activeAd;
-      const finalStay = stayedSec;
-      closeRunner(); saveLocal();
+      st.balance = +(st.balance + rew).toFixed(2);
+      st.earned = +(st.earned + rew).toFixed(2);
+      st.tx.unshift({ title: `${title} (+${rew.toFixed(2)} ৳)`, status: "COMPLETED" });
+      saveLocal();
+
       if (db) {
         try {
           await setDoc(doc(db, "users", uid), {
@@ -409,8 +415,8 @@
             lastActiveAt: Date.now(), updatedAt: Date.now()
           }, { merge: true });
           await addDoc(collection(db, "ad_impressions"), {
-            userId: uid, adminOwner: doneAd.owner || "A", adTitle: doneAd.title,
-            reward: doneAd.reward, stayedSec: finalStay, createdAt: Date.now()
+            userId: uid, adminOwner: p?.owner || "A", adTitle: title,
+            reward: rew, stayedSec: watched, createdAt: Date.now()
           });
         } catch (_) {}
       }
@@ -472,7 +478,8 @@
 
     function shareRef() {
       const link = `https://t.me/${SUPPORT_TG_USERNAME}?start=${u.id || "guest"}`;
-      if (tg?.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}`);
+      const text = `AdsPulse-এ জয়েন করুন এবং রেফার বোনাস ২৯ টাকা নিন!`;
+      if (tg?.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`);
       else { navigator.clipboard?.writeText(link); alert("রেফারেল লিংক কপি হয়েছে।"); }
     }
 
@@ -486,7 +493,8 @@
         b.innerHTML = st.tx.length ? st.tx.slice(0, 20).map(x => `<div class="item-row"><span>${x.title}</span><span>${x.status}</span></div>`).join("") : "এখনো কোনো রেকর্ড নেই।";
       } else {
         t.textContent = "রেফারেল লিস্ট";
-        b.innerHTML = st.referralList.length ? st.referralList.map(r => `<div class="item-row"><span>${r.name} (${r.uid})</span><span>${r.date}</span></div>`).join("") : `মোট রেফারেল: ${st.referrals} জন।`;
+        const bonusTotal = (Number(st.referrals || 0) * Number(cfg.referralBonus || REFERRAL_BONUS_TK)).toFixed(2);
+        b.innerHTML = `<div class="item-row"><span>মোট রেফারেল</span><span>${st.referrals} জন</span></div><div class="item-row"><span>রেফার বোনাস</span><span>${bonusTotal} ৳</span></div>`;
       }
       document.getElementById("infoModal").classList.add("open");
     }
@@ -510,7 +518,7 @@
     }
 
     function render() {
-      if (st.day !== getDayKey()) { st.day = getDayKey(); st.doneIds = []; }
+      if (st.day !== getDayKey()) { st.day = getDayKey(); st.doneIds = []; st.taskProgress = {}; }
       document.getElementById("topUid").textContent = u.id ? `TG ID: ${u.id}` : `TG ID: ${uid}`;
       document.getElementById("pName").textContent = u.first_name || "Telegram User";
       document.getElementById("pUid").textContent = u.id ? `Telegram ID: ${u.id}` : `Telegram ID: ${uid}`;
@@ -519,7 +527,7 @@
       const total = tasks.length;
       const doneCount = tasks.filter(t => st.doneIds.includes(t.id)).length;
       const minReq = getActiveMinWithdraw();
-      const days = Math.max(1, Math.floor((Date.now() - Number(st.joinedAt || Date.now())) / 86400000) + 1);
+      const refBonusVal = Number(st.referrals || 0) * Number(cfg.referralBonus || REFERRAL_BONUS_TK);
       refreshMethodLabels(minReq);
 
       document.getElementById("hBal").textContent = `${st.balance.toFixed(2)} টাকা`;
@@ -530,7 +538,7 @@
       document.getElementById("hRef").textContent = `${st.referrals} জন`;
       document.getElementById("pRefCnt").textContent = `${st.referrals}`;
       document.getElementById("pWdCount").textContent = `${st.withdrawCount || 0} বার`;
-      document.getElementById("pDays").textContent = `${days} দিন`;
+      document.getElementById("pRefBonus").textContent = `${refBonusVal.toFixed(2)} ৳`;
 
       document.getElementById("hLim").textContent = `${doneCount} / ${total}`;
       document.getElementById("s0Num").textContent = `${doneCount}/${total}`;
@@ -541,9 +549,8 @@
       document.getElementById("taskCnt").textContent = `${doneCount} / ${total}`;
 
       ["tg", "fb", "tt"].forEach((k) => {
-        const btn = document.getElementById(`btn-bonus-${k}`), card = document.getElementById(`card-bonus-${k}`), claimed = Boolean(st.bonusesClaimed[k]);
+        const btn = document.getElementById(`btn-bonus-${k}`), claimed = Boolean(st.bonusesClaimed[k]);
         if (btn) { btn.disabled = claimed; btn.textContent = claimed ? "ক্লেইমড" : "ক্লেইম"; }
-        if (card) card.classList.toggle("pulse-bonus", !claimed);
       });
 
       renderWithdrawHistory();
@@ -552,24 +559,41 @@
         const id = t.id || `t_${idx}`;
         const done = st.doneIds.includes(id);
         const title = t.title || "স্পন্সর অ্যাড";
-        const sec = Number(t.sec || 20);
+        const sec = Math.max(5, Number(t.sec || 20));
         const reward = Number(t.reward || 1);
+        const prog = st.taskProgress[id] || { watchedSec: 0, status: "idle" };
+        const watched = done ? sec : Math.min(sec, Number(prog.watchedSec || 0));
+        const pct = Math.round((watched / sec) * 100);
+        const canClaim = !done && watched >= sec;
+        const paused = !done && prog.status === "paused";
+        const safeTitle = title.replace(/'/g, "");
+
         return `
           <div class="card-3d task-row">
-            <div class="t-left">
-              <div class="t-vid">▶</div>
-              <div>
-                <div class="t-title">${title}</div>
-                <div class="t-sub">${sec} সেকেন্ড দেখতে হবে</div>
-                <div class="t-rew">+${reward.toFixed(2)} টাকা</div>
+            <div class="task-top">
+              <div class="t-left">
+                <div class="t-vid">▶</div>
+                <div>
+                  <div class="t-title">${title}</div>
+                  <div class="t-sub">${sec} সেকেন্ড দেখতে হবে</div>
+                  <div class="t-rew">+${reward.toFixed(2)} টাকা</div>
+                </div>
+              </div>
+              <div class="t-actions">
+                <button class="btn-go" ${done ? "disabled" : ""} onclick="startTaskInCard('${id}','${safeTitle}',${sec},${reward})">${done ? "সম্পন্ন" : (watched > 0 ? "আবার দেখুন" : "দেখুন")}</button>
+                <button class="btn-go btn-claim" ${canClaim ? "" : "disabled"} onclick="claimTask('${id}','${safeTitle}',${sec},${reward})">Claim</button>
               </div>
             </div>
-            <button class="btn-go" ${done ? "disabled" : ""} onclick="startAdRunner('${id}','${title.replace(/'/g,"")}',${sec},${reward})">${done ? "সম্পন্ন" : "দেখুন"}</button>
+            <div class="t-progress-bar"><div class="t-progress-fill" style="width:${pct}%"></div></div>
+            <div class="t-status-line ${paused ? "paused" : ""}">
+              <span>${done ? "সম্পন্ন হয়েছে" : (paused ? `টাইমার থেমে গেছে — ${watched}s দেখা হয়েছে` : `${watched}s / ${sec}s দেখা হয়েছে`)}</span>
+              <span>${done ? "100%" : (canClaim ? "Claim প্রস্তুত" : `${Math.max(0, sec - watched)}s বাকি`)}</span>
+            </div>
           </div>`;
       }).join("") || `<div class="card-3d doc-card">বর্তমানে কোনো অ্যাড নেই (0 / 0)।</div>`;
     }
 
-    Object.assign(window, { go, startAdRunner, reopenAdUrl, closeRunner, claimRunnerAd, syncMethodSelect, submitWithdraw, shareRef, showNotice, closeNotice, openInfoModal, openSupportTelegram, openBonusLink, claimBonus });
+    Object.assign(window, { go, startTaskInCard, claimTask, syncMethodSelect, submitWithdraw, shareRef, showNotice, closeNotice, openInfoModal, openSupportTelegram, openBonusLink, claimBonus });
     render(); showNotice();
 
     if (window.ADSPULSE_FIREBASE_CONFIG?.apiKey) {
@@ -581,12 +605,13 @@
         const d = snap.data();
         if (d.referralLimit !== undefined) cfg.minRefs = Number(d.referralLimit);
         if (d.minWithdraw !== undefined && d.minWithdraw !== "") cfg.minWithdraw = Number(d.minWithdraw);
+        if (d.referralBonus !== undefined) cfg.referralBonus = Number(d.referralBonus);
         if (d.noticeText !== undefined) cfg.noticeText = String(d.noticeText);
         if (d.adminALink !== undefined) cfg.adminALink = String(d.adminALink);
         if (d.adminBLink !== undefined) cfg.adminBLink = String(d.adminBLink);
         if (d.adminSplitMode) cfg.adminSplitMode = String(d.adminSplitMode);
         cfg.tasks = Array.isArray(d.tasks) ? d.tasks : [];
-        localStorage.setItem("adspulse_cfg_v8", JSON.stringify(cfg));
+        localStorage.setItem("adspulse_cfg_v10", JSON.stringify(cfg));
         render();
       });
 
