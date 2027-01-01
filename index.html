@@ -65,13 +65,13 @@
     .btn-link { border: 1px solid var(--line); background: var(--or-soft); color: var(--or-deep); border-radius: 11px; padding: 8px 10px; font-weight: 800; font-size: 12px; cursor: pointer; }
 
     .task-list { display: flex; flex-direction: column; gap: 10px; }
-    .task-row { padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .task-row { padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .t-left { display: flex; align-items: center; gap: 12px; }
-    .t-vid { width: 44px; height: 44px; border-radius: 14px; color: #fff; flex-shrink: 0; background: linear-gradient(145deg, #fb923c, var(--or-deep)); display: grid; place-items: center; }
-    .t-title { font-weight: 800; font-size: 13px; }
-    .t-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .t-rew { font-size: 12px; font-weight: 900; color: var(--ok); margin-top: 2px; }
-    .btn-go { border: 0; border-radius: 12px; padding: 9px 14px; font-weight: 900; font-size: 12px; cursor: pointer; color: #fff; background: linear-gradient(145deg, #fb923c, var(--or-deep)); }
+    .t-vid { width: 46px; height: 46px; border-radius: 14px; color: #fff; flex-shrink: 0; background: linear-gradient(145deg, #fb923c, var(--or-deep)); display: grid; place-items: center; font-weight: 900; }
+    .t-title { font-weight: 900; font-size: 14px; }
+    .t-sub { font-size: 12px; font-weight: 800; color: var(--or-deep); margin-top: 3px; }
+    .t-rew { font-size: 16px; font-weight: 900; color: var(--ok); margin-top: 4px; }
+    .btn-go { border: 0; border-radius: 12px; padding: 10px 15px; font-weight: 900; font-size: 12px; cursor: pointer; color: #fff; background: linear-gradient(145deg, #fb923c, var(--or-deep)); }
     .btn-claim { background: linear-gradient(145deg, #10b981, #059669); }
     .btn-go:disabled { background: #cbd5e1; cursor: not-allowed; }
 
@@ -232,8 +232,8 @@
     </div>
 
     <div class="runner-card">
-      <div style="font-size:13px;color:var(--muted);font-weight:700;margin-bottom:12px;">
-        অ্যাড পেজ ফুল-স্ক্রিনে ওপেন হয়েছে। টাইমার শেষ হলে Claim করুন।
+      <div id="runHint" style="font-size:13px;color:var(--muted);font-weight:700;margin-bottom:12px;">
+        অ্যাড পেজ ওপেন হয়েছে। ব্যাক করলে টাইমার থেমে যাবে।
       </div>
       <div style="display:flex;gap:8px;">
         <button class="btn-go" style="flex:1;padding:12px;" onclick="reopenAdUrl()">আবার অ্যাড খুলুন</button>
@@ -287,12 +287,12 @@
     const getDayKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
 
     const cfg = Object.assign({
-      minRefs: 0, minWithdraw: null, adminAdShare: 0.5,
+      minRefs: 0, minWithdraw: null,
       adminALink: "", adminBLink: "", adminSplitMode: "50_50",
       noticeTitle: "📢 AdsPulse নোটিশ",
       noticeText: "✨ স্বাগতম AdsPulse-এ!\n• রাত ১২টায় (BD সময়) দৈনিক কোটা রিসেট হয়।",
       tasks: []
-    }, JSON.parse(localStorage.getItem("adspulse_cfg_v7") || "{}"));
+    }, JSON.parse(localStorage.getItem("adspulse_cfg_v8") || "{}"));
 
     let st = Object.assign({
       balance: 0, earned: 0, adsCount: 0, withdrawCount: 0,
@@ -300,15 +300,15 @@
       bonusesClaimed: { tg: false, fb: false, tt: false },
       bonusesOpened: { tg: false, fb: false, tt: false },
       referrals: 0, referralList: [], withdrawRecords: [], tx: [], turn: 0
-    }, JSON.parse(localStorage.getItem("adspulse_st_v7") || "{}"));
+    }, JSON.parse(localStorage.getItem("adspulse_st_v8") || "{}"));
 
     st.bonusesClaimed = Object.assign({ tg: false, fb: false, tt: false }, st.bonusesClaimed || {});
     st.bonusesOpened = Object.assign({ tg: false, fb: false, tt: false }, st.bonusesOpened || {});
     if (st.day !== getDayKey()) { st.day = getDayKey(); st.doneIds = []; }
 
     let pay = { method: "bKash", min: 100 };
-    let activeAd = null, cdLeft = 0, cdTimer = null, db = null;
-    const saveLocal = () => { localStorage.setItem("adspulse_st_v7", JSON.stringify(st)); render(); };
+    let activeAd = null, cdLeft = 0, stayedSec = 0, cdTimer = null, db = null;
+    const saveLocal = () => { localStorage.setItem("adspulse_st_v8", JSON.stringify(st)); render(); };
 
     const getActiveMinWithdraw = () => (cfg.minWithdraw !== null && cfg.minWithdraw !== undefined && !Number.isNaN(Number(cfg.minWithdraw))) ? Number(cfg.minWithdraw) : Number(pay.min || 100);
 
@@ -346,31 +346,50 @@
       else window.open(url, "_blank", "noopener,noreferrer");
     }
 
+    function startTimerLoop() {
+      clearInterval(cdTimer);
+      cdTimer = setInterval(() => {
+        if (document.hidden || !activeAd) return;
+        stayedSec++;
+        cdLeft--;
+        document.getElementById("runTimer").textContent = `${Math.max(0, cdLeft)}s`;
+        if (cdLeft <= 0) {
+          clearInterval(cdTimer);
+          const btn = document.getElementById("runClaimBtn");
+          btn.disabled = false;
+          btn.textContent = "Claim করুন";
+        }
+      }, 1000);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!activeAd) return;
+      const hint = document.getElementById("runHint");
+      if (document.hidden) hint.textContent = "টাইমার পজ হয়েছে—ফিরে এলে আবার গুনবে।";
+      else hint.textContent = "টাইমার চলছে... শেষ হলে Claim করুন।";
+    });
+
     function startAdRunner(id, title, sec, reward) {
       if (st.doneIds.includes(id)) return;
       const rot = pickRotatedAd();
       activeAd = { id, title, sec: Number(sec || 20), reward: Number(reward || 1), owner: rot.owner, url: rot.url };
       cdLeft = activeAd.sec;
+      stayedSec = 0;
 
       document.getElementById("runTitle").textContent = activeAd.title;
       document.getElementById("runReward").textContent = `রিওয়ার্ড: +${activeAd.reward.toFixed(2)} ৳`;
       document.getElementById("runTimer").textContent = `${cdLeft}s`;
+      document.getElementById("runHint").textContent = "অ্যাড পেজ ওপেন হয়েছে। ব্যাক করলে টাইমার থেমে যাবে।";
       const btn = document.getElementById("runClaimBtn");
       btn.disabled = true; btn.textContent = "অপেক্ষা করুন...";
       document.getElementById("adRunner").classList.add("open");
 
       if (activeAd.url) openExternalUrl(activeAd.url);
-
-      clearInterval(cdTimer);
-      cdTimer = setInterval(() => {
-        cdLeft--;
-        document.getElementById("runTimer").textContent = `${Math.max(0, cdLeft)}s`;
-        if (cdLeft <= 0) { clearInterval(cdTimer); btn.disabled = false; btn.textContent = "Claim করুন"; }
-      }, 1000);
+      startTimerLoop();
     }
 
     function reopenAdUrl() { if (activeAd?.url) openExternalUrl(activeAd.url); }
-    function closeRunner() { clearInterval(cdTimer); document.getElementById("adRunner").classList.remove("open"); }
+    function closeRunner() { clearInterval(cdTimer); activeAd = null; document.getElementById("adRunner").classList.remove("open"); }
 
     async function claimRunnerAd() {
       if (!activeAd || cdLeft > 0) return;
@@ -380,6 +399,7 @@
       st.earned = +(st.earned + activeAd.reward).toFixed(2);
       st.tx.unshift({ title: `${activeAd.title} (+${activeAd.reward.toFixed(2)} ৳)`, status: "COMPLETED" });
       const doneAd = activeAd;
+      const finalStay = stayedSec;
       closeRunner(); saveLocal();
       if (db) {
         try {
@@ -390,7 +410,7 @@
           }, { merge: true });
           await addDoc(collection(db, "ad_impressions"), {
             userId: uid, adminOwner: doneAd.owner || "A", adTitle: doneAd.title,
-            reward: doneAd.reward, adminShare: Number(cfg.adminAdShare || 0.5), createdAt: Date.now()
+            reward: doneAd.reward, stayedSec: finalStay, createdAt: Date.now()
           });
         } catch (_) {}
       }
@@ -540,7 +560,7 @@
               <div class="t-vid">▶</div>
               <div>
                 <div class="t-title">${title}</div>
-                <div class="t-sub">সময়: ${sec}s • ফুল-স্ক্রিন</div>
+                <div class="t-sub">${sec} সেকেন্ড দেখতে হবে</div>
                 <div class="t-rew">+${reward.toFixed(2)} টাকা</div>
               </div>
             </div>
@@ -561,13 +581,12 @@
         const d = snap.data();
         if (d.referralLimit !== undefined) cfg.minRefs = Number(d.referralLimit);
         if (d.minWithdraw !== undefined && d.minWithdraw !== "") cfg.minWithdraw = Number(d.minWithdraw);
-        if (d.adminAdShare !== undefined) cfg.adminAdShare = Number(d.adminAdShare);
         if (d.noticeText !== undefined) cfg.noticeText = String(d.noticeText);
         if (d.adminALink !== undefined) cfg.adminALink = String(d.adminALink);
         if (d.adminBLink !== undefined) cfg.adminBLink = String(d.adminBLink);
         if (d.adminSplitMode) cfg.adminSplitMode = String(d.adminSplitMode);
         cfg.tasks = Array.isArray(d.tasks) ? d.tasks : [];
-        localStorage.setItem("adspulse_cfg_v7", JSON.stringify(cfg));
+        localStorage.setItem("adspulse_cfg_v8", JSON.stringify(cfg));
         render();
       });
 
