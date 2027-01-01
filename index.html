@@ -42,7 +42,7 @@
     }
     @keyframes balGlowPop {
       0%, 100% { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1) translateY(0); box-shadow: 0 12px 28px rgba(249,115,22,0.35); }
-      50% { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.032) translateY(-4px); box-shadow: 0 24px 44px rgba(194,65,12,0.52); }
+      50% { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.035) translateY(-4px); box-shadow: 0 24px 46px rgba(194,65,12,0.55); }
     }
     .bal-lbl { font-size: 12px; font-weight: 800; opacity: 0.96; }
     .bal-val { font-size: 34px; font-weight: 900; margin: 6px 0 14px; }
@@ -59,7 +59,7 @@
     }
     @keyframes refGlowPop {
       0%, 100% { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1) translateY(0); box-shadow: 0 12px 26px rgba(5,150,105,0.34); }
-      50% { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.03) translateY(-3px); box-shadow: 0 22px 40px rgba(4,120,87,0.5); }
+      50% { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.032) translateY(-3px); box-shadow: 0 22px 42px rgba(4,120,87,0.52); }
     }
     .ref-btn { border: 0; border-radius: 12px; padding: 10px 13px; background: #fff; color: #047857; font-weight: 900; font-size: 12px; cursor: pointer; white-space: nowrap; }
 
@@ -221,7 +221,7 @@
         <img class="prof-logo" src="./file_00000000f890921196454361e5087128.png" alt="AdsPulse" onerror="this.style.display='none'" />
         <div style="font-weight:900;font-size:18px;" id="pName">User</div>
         <div style="font-size:12px;opacity:0.95;" id="pUid">ID: ...</div>
-        <div style="font-size:11px;opacity:0.9;margin-top:4px;" id="pSource">Mode: Web</div>
+        <div style="font-size:11px;opacity:0.9;margin-top:4px;" id="pSource">Bot: @adspulsebd_bot</div>
       </div>
       <div class="stat-4">
         <div class="card-3d"><span>মেইন ব্যালেন্স</span><b id="pBal">0.00 ৳</b></div>
@@ -229,7 +229,7 @@
         <div class="card-3d"><span>মোট উইথড্র</span><b id="pWdCount">0 বার</b></div>
         <div class="card-3d"><span>রেফার বোনাস</span><b id="pRefBonus">0.00 ৳</b></div>
       </div>
-      <div class="card-3d support-card" onclick="openSupportTelegram()"><span>💬 সাপোর্ট সিস্টেম</span><span>›</span></div>
+      <div class="card-3d support-card" onclick="openSupportTelegram()"><span>💬 সাপোর্ট সিস্টেম (@adspulsebd_bot)</span><span>›</span></div>
       <div class="card-3d menu-card" onclick="openInfoModal('referrals')"><span>👥 রেফারেল লিস্ট (<span id="pRefCnt">0</span>) • +29৳/রেফার</span><span>›</span></div>
       <div class="card-3d menu-card" onclick="shareRef()"><span>🔗 রেফার করুন, বোনাস ২৯ টাকা</span><span>›</span></div>
       <div class="card-3d menu-card" onclick="openInfoModal('history')"><span>🕘 ট্রানজেকশন হিস্ট্রি</span><span>›</span></div>
@@ -263,7 +263,8 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import { getFirestore, doc, setDoc, getDoc, onSnapshot, addDoc, collection, query, where } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-    const SUPPORT_TG_USERNAME = "TUSHAT4T7";
+    const BOT_USERNAME = "adspulsebd_bot";
+    const MINI_APP_URL = "https://stteam88.github.io/AdsPulse/";
     const REFERRAL_BONUS_TK = 29;
     const BONUS_ITEMS = {
       tg: { title: "Telegram চ্যানেল বোনাস", reward: 30, url: "https://t.me/adspulseofficial" },
@@ -274,7 +275,6 @@
     const tg = window.Telegram?.WebApp;
     tg?.ready(); tg?.expand();
 
-    // Strict per-user account identity (never shared across users)
     const tgUser = tg?.initDataUnsafe?.user;
     let uid, displayName, isTelegramMiniApp = false;
     if (tgUser?.id) {
@@ -291,8 +291,8 @@
       displayName = "Web Guest";
     }
 
-    const ST_KEY = `adspulse_st_v12_${uid}`;
-    const CFG_KEY = "adspulse_cfg_v12";
+    const ST_KEY = `adspulse_st_v13_${uid}`;
+    const CFG_KEY = "adspulse_cfg_v13";
     const getDayKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
 
     const cfg = Object.assign({
@@ -461,14 +461,14 @@
       if (st.bonusesClaimed[key]) return alert("এই বোনাসটি আগেই ক্লেইম করা হয়েছে।");
       if (!st.bonusesOpened[key]) return alert("আগে জয়েন/ফলো বাটনে চাপুন।");
       st.bonusesClaimed[key] = true;
-      st.balance = +(st.balance + item.reward).toFixed(2);
-      st.earned = +(st.earned + item.reward).toFixed(2);
+      st.balance = +(Number(st.balance || 0) + item.reward).toFixed(2);
+      st.earned = +(Number(st.earned || 0) + item.reward).toFixed(2);
       st.tx.unshift({ title: `${item.title} (+${item.reward.toFixed(2)} ৳)`, status: "BONUS" });
       saveLocal();
     }
 
     function openSupportTelegram() {
-      const url = `https://t.me/${SUPPORT_TG_USERNAME}`;
+      const url = `https://t.me/${BOT_USERNAME}`;
       if (tg?.openTelegramLink) tg.openTelegramLink(url); else openExternalUrl(url);
     }
 
@@ -504,7 +504,7 @@
 
     function shareRef() {
       const startParam = tgUser?.id ? `ref_${tgUser.id}` : uid;
-      const link = `https://t.me/${SUPPORT_TG_USERNAME}?start=${startParam}`;
+      const link = `https://t.me/${BOT_USERNAME}?start=${startParam}`;
       const text = "AdsPulse-এ জয়েন করুন এবং রেফার বোনাস ২৯ টাকা নিন!";
       if (tg?.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`);
       else { navigator.clipboard?.writeText(link); alert("রেফারেল লিংক কপি হয়েছে।"); }
@@ -548,7 +548,7 @@
       document.getElementById("topUid").textContent = uid;
       document.getElementById("pName").textContent = displayName;
       document.getElementById("pUid").textContent = `Account ID: ${uid}`;
-      document.getElementById("pSource").textContent = isTelegramMiniApp ? "Connected: Telegram Mini App" : "Mode: Separate Web Session";
+      document.getElementById("pSource").textContent = isTelegramMiniApp ? `Connected: @${BOT_USERNAME}` : `App: ${MINI_APP_URL}`;
 
       const tasks = Array.isArray(cfg.tasks) ? cfg.tasks : [];
       const total = tasks.length;
@@ -625,12 +625,12 @@
     if (window.ADSPULSE_FIREBASE_CONFIG?.apiKey) {
       db = getFirestore(initializeApp(window.ADSPULSE_FIREBASE_CONFIG));
 
-      // Create brand-new user profile if not present; never overwrite with another user's data
       const userRef = doc(db, "users", uid);
       getDoc(userRef).then((snap) => {
         if (!snap.exists()) {
           setDoc(userRef, {
-            uid, name: displayName, source: isTelegramMiniApp ? "telegram_mini_app" : "web",
+            uid, name: displayName, bot: BOT_USERNAME,
+            source: isTelegramMiniApp ? "telegram_mini_app" : "web",
             balance: 0, earned: 0, referrals: 0, createdAt: Date.now(), lastActiveAt: Date.now()
           }, { merge: true }).catch(() => {});
         } else {
